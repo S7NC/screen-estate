@@ -1,4 +1,4 @@
-# Vastgoed
+# Screen Estate
 
 A Ghost theme and browser-only real estate client powered by Nostr. Ghost hosts the site and editorial guides; listings are signed Nostr events, not Ghost posts. Node.js 22+ and Ghost 5.130+ or 6+ are required.
 
