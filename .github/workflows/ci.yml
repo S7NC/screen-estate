@@ -44,14 +44,65 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Download validated theme
         uses: actions/download-artifact@v4
         with:
           name: vastgoed-ghost-theme
           path: .
       - name: Upload theme to site
-        uses: TryGhost/action-deploy-theme@v2
-        with:
-          api-url: ${{ secrets.GHOST_ADMIN_API_URL }}
-          api-key: ${{ secrets.GHOST_ADMIN_API_KEY }}
-          file: dist/vastgoed.zip
+        env:
+          GHOST_ADMIN_API_URL: ${{ secrets.GHOST_ADMIN_API_URL }}
+          GHOST_ADMIN_API_KEY: ${{ secrets.GHOST_ADMIN_API_KEY }}
+          EXEDEV_TOKEN: ${{ secrets.EXEDEV_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createHmac } from 'node:crypto';
+          import { readFile } from 'node:fs/promises';
+
+          for (const name of ['GHOST_ADMIN_API_URL', 'GHOST_ADMIN_API_KEY', 'EXEDEV_TOKEN']) {
+            if (!process.env[name]?.trim()) throw new Error(`Missing required secret: ${name}`);
+          }
+          const site = new URL(process.env.GHOST_ADMIN_API_URL);
+          if (site.origin !== 'https://screen-estate.exe.xyz' ||
+              site.username || site.password || site.pathname !== '/' || site.search || site.hash) {
+            throw new Error('GHOST_ADMIN_API_URL must be https://screen-estate.exe.xyz');
+          }
+          const [id, secret, extra] = process.env.GHOST_ADMIN_API_KEY.split(':');
+          if (!id || !secret || extra !== undefined || !/^(?:[0-9a-fA-F]{2})+$/.test(secret)) {
+            throw new Error('GHOST_ADMIN_API_KEY must contain an id and a hexadecimal secret');
+          }
+
+          const now = Math.floor(Date.now() / 1000);
+          const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT', kid: id })).toString('base64url');
+          const payload = Buffer.from(JSON.stringify({ iat: now, exp: now + 300, aud: '/admin/' })).toString('base64url');
+          const signature = createHmac('sha256', Buffer.from(secret, 'hex'))
+            .update(`${header}.${payload}`).digest('base64url');
+          const token = `${header}.${payload}.${signature}`;
+          console.log(`::add-mask::${token}`);
+
+          const body = new FormData();
+          body.append('file', new Blob([await readFile('dist/vastgoed.zip')], { type: 'application/zip' }), 'vastgoed.zip');
+          const response = await fetch(new URL('/ghost/api/admin/themes/upload/', site), {
+            method: 'POST',
+            headers: {
+              'X-Exedev-Authorization': `Bearer ${process.env.EXEDEV_TOKEN}`,
+              Authorization: `Ghost ${token}`,
+              Accept: 'application/json',
+              'Accept-Version': 'v5.0',
+            },
+            body,
+            redirect: 'error',
+            signal: AbortSignal.timeout(120_000),
+          });
+          if (!response.ok) {
+            throw new Error(`Theme upload failed: HTTP ${response.status} ${response.statusText}`);
+          }
+          const result = await response.json();
+          if (!result.themes?.[0]?.name) {
+            throw new Error('Theme upload returned an unexpected response');
+          }
+          console.log('Theme uploaded successfully to screen-estate.exe.xyz');
+          NODE
