@@ -1,0 +1,26 @@
+routes:
+  /:
+    template: home
+  /search/:
+    template: search
+  /listing/:
+    template: listing
+  /profile/:
+    template: profile
+  /dashboard/:
+    template: dashboard
+  /contact/:
+    template: contact
+  /about/:
+    template: about
+  /presskit/:
+    template: presskit
+
+collections:
+  /guides/:
+    permalink: /guides/{slug}/
+    template: index
+
+taxonomies:
+  tag: /tag/{slug}/
+  author: /author/{slug}/

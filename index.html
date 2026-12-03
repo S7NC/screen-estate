@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#163e32">
+    <title>Vastgoed.net | Find and publish property for free</title>
+    <meta name="description" content="Explore homes and real estate. Search the map, connect directly with publishers, and publish your property for free on Nostr.">
+    <link rel="canonical" href="https://vastgoed.net/">
+    <meta property="og:site_name" content="Vastgoed.net">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Vastgoed.net | Find and publish property for free">
+    <meta property="og:description" content="Explore homes and real estate. Search the map, connect directly with publishers, and publish your property for free on Nostr.">
+    <meta property="og:url" content="https://vastgoed.net/">
+    <meta property="og:image" content="https://vastgoed.net/assets/images/social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Vastgoed.net | Property, without borders. Explore properties. Publish your property for free.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Vastgoed.net | Find and publish property for free">
+    <meta name="twitter:description" content="Explore homes and real estate. Search the map, connect directly with publishers, and publish your property for free on Nostr.">
+    <meta name="twitter:image" content="https://vastgoed.net/assets/images/social-preview.png">
+    <meta name="twitter:image:alt" content="Vastgoed.net | Property, without borders. Explore properties. Publish your property for free.">
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="/assets/css/screen.css">
+    <link rel="stylesheet" href="/assets/css/property.css">
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/listing.css">
+    <link rel="stylesheet" href="/assets/css/languages.css">
+    <link rel="stylesheet" href="/assets/css/navigation.css">
+    <link rel="stylesheet" href="/assets/css/publishing.css">
+    <link rel="stylesheet" href="/assets/css/brand.css">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="wordmark" href="/" aria-label="Vastgoed.net - Home"><img class="brand-wordmark brand-ink-dark" src="/assets/images/copperplate/vastgoed-net-dark-ink.svg" width="1580" height="544" alt="" decoding="async"><img class="brand-wordmark brand-ink-light" src="/assets/images/copperplate/vastgoed-net-light-ink.svg" width="1580" height="544" alt="" decoding="async"></a>
+            <button id="site-menu-toggle" class="site-menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" hidden>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.5"/></svg>
+                <span>Menu</span>
+            </button>
+            <div id="site-navigation" class="site-navigation">
+                <nav class="primary-nav" aria-label="Main navigation">
+                    <a href="/search/">Search</a>
+                    <a href="/dashboard/#editor">Place listing</a>
+                    <a href="/guides/">How it works</a>
+                </nav>
+                <button type="button" class="header-auth button-secondary" data-connect>Sign In</button>
+            </div>
+            <a class="button button-small header-publish" href="/dashboard/#editor">Publish for free</a>
+            <span data-identity hidden role="status" aria-live="polite">Not connected</span>
+        </div>
+    </header>
+    <div id="main-content" tabindex="-1">
+        <main id="app" class="app-shell property-search home-search" data-page="home" aria-label="Home">
+            <p class="muted" role="status">Loading property search...</p>
+        </main>
+        <noscript><p class="notice page-shell">Property search runs in your browser and requires JavaScript. You can still explore our <a href="/guides/">guides</a>.</p></noscript>
+        <section class="publish-section publish-editorial page-shell" data-public-section aria-labelledby="publish-title">
+            <div class="publish-copy">
+                <p class="eyebrow">For owners &amp; agents</p>
+                <h2 id="publish-title">Your place.<br> <em>Out in the world.</em></h2>
+                <p class="publish-description">A new chapter starts with a little visibility. Share your property on Vastgoed, free of charge.</p>
+                <div class="publish-actions actions">
+                    <a class="button" href="/dashboard/#editor"><span>Place your listing</span><span aria-hidden="true">&#8599;</span></a>
+                    <a class="text-link" href="/dashboard/">Manage existing listings</a>
+                </div>
+                <p class="publish-disclaimer muted"><small>Free to list. No signup needed.</small></p>
+            </div>
+            <div class="publish-art" aria-hidden="true">
+                <img src="/assets/images/publish-network.svg" alt="" width="640" height="560" loading="lazy" decoding="async">
+                <span class="publish-art-caption">One place. An open network.</span>
+            </div>
+            <ol class="publish-steps" aria-label="Listing steps">
+                <li><span class="step-number" aria-hidden="true">01</span><span>Add details</span></li>
+                <li><span class="step-number" aria-hidden="true">02</span><span>Choose identity</span></li>
+                <li><span class="step-number" aria-hidden="true">03</span><span>Publish</span></li>
+            </ol>
+            <p class="publish-fineprint muted"><small>Listing on Vastgoed is free. External relay or media hosting fees may apply. Network availability and distribution depend on the services you choose.</small></p>
+        </section>
+        <section class="newsletter-section page-shell" id="newsletter" data-public-section aria-labelledby="newsletter-title" hidden>
+            <div class="newsletter-copy">
+                <p class="eyebrow">The Vastgoed edit</p>
+                <h2 id="newsletter-title">Good places. Fresh perspectives.</h2>
+                <p>Property stories, ideas for your next move and what is new at Vastgoed. A fresh perspective, delivered by email.</p>
+            </div>
+            <div class="newsletter-signup">
+                <form id="preview-newsletter-form" class="newsletter-form" data-preview-newsletter>
+                    <label for="newsletter-email">Email address</label>
+                    <div class="newsletter-fields">
+                        <input id="newsletter-email" name="email" data-members-email type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby="newsletter-consent preview-newsletter-feedback">
+                        <button class="button newsletter-submit" type="submit">Join the email list</button>
+                    </div>
+                    <p class="newsletter-consent muted" id="newsletter-consent"><small>By joining, you agree to receive emails from Vastgoed. Unsubscribe at any time using the link in each email.</small></p>
+                    <p class="newsletter-feedback muted" id="preview-newsletter-feedback" role="status">This is a local preview. Email signup requires the live Vastgoed site; no subscription is created here.</p>
+                </form>
+            </div>
+        </section>
+    </div>
+    <footer class="site-footer" data-public-section>
+        <div class="footer-top">
+            <div class="footer-brand">
+                <a class="wordmark" href="/" aria-label="Vastgoed.net - Home"><img class="brand-wordmark brand-ink-dark" src="/assets/images/copperplate/vastgoed-net-dark-ink.svg" width="1580" height="544" alt="" decoding="async"><img class="brand-wordmark brand-ink-light" src="/assets/images/copperplate/vastgoed-net-light-ink.svg" width="1580" height="544" alt="" decoding="async"></a>
+                <p>Property without borders.<br>Connections without gatekeepers.</p>
+            </div>
+            <nav class="footer-links" aria-label="Footer navigation">
+                <div class="footer-link-group">
+                    <h2>Explore</h2>
+                    <a href="/search/">Property search <span aria-hidden="true">&#8599;</span></a>
+                    <a href="/guides/">How it works <span aria-hidden="true">&#8599;</span></a>
+                    <a href="/guides/#how-faq-title">FAQ <span aria-hidden="true">&#8599;</span></a>
+                </div>
+                <div class="footer-link-group">
+                    <h2>Publishers</h2>
+                    <a href="/dashboard/#editor">Place listing <span aria-hidden="true">&#8599;</span></a>
+                    <a href="/dashboard/#listings">My listings <span aria-hidden="true">&#8599;</span></a>
+                    <a href="/dashboard/">Your dashboard <span aria-hidden="true">&#8599;</span></a>
+                </div>
+                <div class="footer-link-group">
+                    <h2>Network</h2>
+                    <a href="/about/">About Vastgoed <span aria-hidden="true">&#8599;</span></a>
+                    <a href="/presskit/">Presskit <span aria-hidden="true">&#8599;</span></a>
+                    <a href="/contact/">Contact <span aria-hidden="true">&#8599;</span></a>
+                    <a href="https://primal.net/p/npub1vastg0edsr4jl4aajj3t6z7v3wm8z607erc3nwzpj5spt4y3jnhq4zd6g3" target="_blank" rel="noopener noreferrer">Nostr <span aria-hidden="true">&#8599;</span></a>
+                    <a href="/guides/#newsletter">The Vastgoed edit <span aria-hidden="true">&#8599;</span></a>
+                </div>
+            </nav>
+        </div>
+        <section class="footer-preferences" aria-label="Preferences">
+            <div class="footer-language" data-language-slot data-language-presentation="select"></div>
+            <div data-currency-slot></div>
+        </section>
+        <div class="footer-bottom">
+            <span>&copy; 2026 Vastgoed.net</span>
+            <span data-user-content>v0.1.1</span>
+            <span>An independent property network, built on Nostr.</span>
+            <a href="#main-content">Back to top ↑</a>
+        </div>
+    </footer>
+    <script type="module" src="/src/app.ts"></script>
+</body>
+</html>
