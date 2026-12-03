@@ -3,7 +3,7 @@ import { createWriteStream } from "node:fs";
 import { ZipArchive } from "archiver";
 
 await mkdir("dist", { recursive: true });
-const output = createWriteStream("dist/vastgoed.zip");
+const output = createWriteStream("dist/screen-estate.zip");
 const archive = new ZipArchive({ zlib: { level: 9 } });
 archive.on("error", (error) => {
   throw error;
@@ -25,5 +25,5 @@ await new Promise((resolve, reject) => {
   output.on("error", reject);
 });
 console.log(
-  "Created dist/vastgoed.zip. Upload routes.yaml separately in Ghost Admin.",
+  "Created dist/screen-estate.zip. Upload routes.yaml separately in Ghost Admin.",
 );

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="120" viewBox="0 0 620 120" role="img" aria-labelledby="title description">
+  <title id="title">Screen Estate</title>
+  <desc id="description">A light architectural frame enclosing a stepped skyline, beside the Screen Estate wordmark in white.</desc>
+  <g fill="none" stroke-linejoin="miter">
+    <path d="M104 40V16H16v88h88V80" stroke="#ffffff" stroke-width="8"/>
+    <path d="M36 84V57h20V36h28v48M56 57v27M28 84h64" stroke="#edf3ff" stroke-width="8"/>
+    <path d="M96 60h16" stroke="#edf3ff" stroke-width="8"/>
+  </g>
+  <text x="142" y="79" fill="#ffffff" font-family="Arial, Helvetica, system-ui, sans-serif" font-size="62" font-weight="500" letter-spacing="-2">Screen <tspan font-weight="700">Estate</tspan></text>
+</svg>

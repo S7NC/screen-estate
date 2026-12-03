@@ -46,7 +46,7 @@ export function createPublishingIdentity(options: {
     <p class="publishing-edit-warning" data-i18n="An existing listing must keep its original publishing identity." hidden>An existing listing must keep its original publishing identity.</p>
     <div class="key-backup-panel" hidden>
       <h4 data-i18n="Back up your publishing key">Back up your publishing key</h4>
-      <p class="key-backup-warning" data-i18n="Keep your key private. Vastgoed cannot recover it.">Keep your key private. Vastgoed cannot recover it.</p>
+      <p class="key-backup-warning" data-i18n="Keep your key private. Screen Estate cannot recover it.">Keep your key private. Screen Estate cannot recover it.</p>
       <p data-i18n="The recovery file contains 24 recovery words and your private key (nsec) in unencrypted text. Either can control your listings. Keep it offline and never share it.">The recovery file contains 24 recovery words and your private key (nsec) in unencrypted text. Either can control your listings. Keep it offline and never share it.</p>
       <p data-i18n="The key stays in memory only. Reloading or disconnecting clears it.">The key stays in memory only. Reloading or disconnecting clears it.</p>
       <p data-i18n="To manage listings later, import this backup into a trusted Nostr extension and connect it here.">To manage listings later, import this backup into a trusted Nostr extension and connect it here.</p>
@@ -95,7 +95,7 @@ export function createPublishingIdentity(options: {
       !generated ||
       window.confirm(
         t(
-          "Switching identities clears the generated private key from memory. Save your backup first. Vastgoed cannot recover it. Continue?",
+          "Switching identities clears the generated private key from memory. Save your backup first. Screen Estate cannot recover it. Continue?",
         ),
       )
     );
@@ -239,7 +239,7 @@ export function createPublishingIdentity(options: {
         new Blob([generated.backup()], { type: "text/plain" }),
       );
       link.href = backupUrl;
-      link.download = `vastgoed-key-${generated.pubkey.slice(0, 12)}.txt`;
+      link.download = `screen-estate-key-${generated.pubkey.slice(0, 12)}.txt`;
       link.hidden = true;
       element.append(link);
       link.click();

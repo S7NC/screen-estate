@@ -390,7 +390,7 @@ for (const width of [390, 1280]) {
       );
       await expect(
         page.getByRole("heading", {
-          name: text(language, "How Vastgoed works"),
+          name: text(language, "How Screen Estate works"),
           exact: true,
         }),
       ).toBeVisible();
@@ -440,7 +440,7 @@ for (const width of [390, 1280]) {
         .click();
       await expect(
         page.getByRole("heading", {
-          name: text(language, "How Vastgoed works"),
+          name: text(language, "How Screen Estate works"),
           exact: true,
         }),
       ).toBeVisible();
@@ -547,7 +547,7 @@ for (const width of [390, 1280]) {
     expect(rateRequests).toBe(0);
 
     await currency.selectOption("BTC");
-    const estimate = new Intl.NumberFormat("en-GB", {
+    const estimate = new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "BTC",
       minimumFractionDigits: 8,
@@ -716,7 +716,7 @@ for (const state of [
         await expect(panel.getByRole("status")).toHaveText(
           text(
             language,
-            "No signup was sent. Open the live Vastgoed site to subscribe.",
+            "No signup was sent. Open the live Screen Estate site to subscribe.",
           ),
         );
       }
@@ -741,7 +741,12 @@ test.describe("browser language fallback", () => {
         .locator(".primary-nav")
         .getByRole("link", { name: "Zoeken", exact: true }),
     ).toBeVisible();
-    await expect(page.locator("#home-title")).toBeVisible();
+    await expect(page.locator("#home-title span")).toHaveText(
+      text("nl", "Find your"),
+    );
+    await expect(page.locator("#home-title em")).toHaveText(
+      text("nl", "next place."),
+    );
     await expect(page.locator("[data-home-listing-label]")).toHaveText(
       /advertenties? geladen/,
     );
@@ -852,7 +857,7 @@ test("public prices localize while signed author content stays literal and escap
       "House",
     ]);
     const expected = new Intl.NumberFormat(
-      { nl: "nl-NL", fr: "fr-BE", en: "en-GB" }[language],
+      { nl: "nl-NL", fr: "fr-BE", en: "en-US" }[language],
       {
         style: "currency",
         currency: "EUR",
@@ -1045,7 +1050,10 @@ test("anonymous dashboard email preview is independent of Nostr and sends no sub
   await expect(form.locator('input[type="email"]')).toHaveValue(email);
   await form.locator('button[type="submit"]').click();
   await expect(form.getByRole("status")).toHaveText(
-    text("fr", "No signup was sent. Open the live Vastgoed site to subscribe."),
+    text(
+      "fr",
+      "No signup was sent. Open the live Screen Estate site to subscribe.",
+    ),
   );
   noDelivery(mock, email);
 });

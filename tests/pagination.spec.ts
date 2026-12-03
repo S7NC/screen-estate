@@ -9,7 +9,7 @@ import nl from "../src/locales/nl";
 import fr from "../src/locales/fr";
 import de from "../src/locales/de";
 
-async function network(page: Page, held = false) {
+async function network(page: Page, held = false, inUS = false) {
   const secret = new Uint8Array(32).fill(23);
   const fixtures = Array.from({ length: 53 }, (_, index) =>
     finalizeEvent(
@@ -21,13 +21,13 @@ async function network(page: Page, held = false) {
           ["d", `pagination-${index}`],
           ["t", "real-estate"],
           ["title", `Pagination home ${index}`],
-          ["location", "Delft"],
-          ["country", index < 10 ? "BE" : "NL"],
+          ["location", inUS ? "Austin" : "Delft"],
+          ["country", inUS ? "US" : index < 10 ? "BE" : "NL"],
           ["transaction", "sale"],
           ["property_type", "house"],
           ["price", String(200000 + index), "EUR"],
-          ["latitude", "52.01"],
-          ["longitude", "4.36"],
+          ["latitude", inUS ? "30.27" : "52.01"],
+          ["longitude", inUS ? "-97.74" : "4.36"],
         ],
       },
       secret,
@@ -269,7 +269,7 @@ test("reload and Back/Forward restore page, filters and sort; apply and reset re
 test("map-area actions reset pagination and popstate clears bounds", async ({
   page,
 }) => {
-  await network(page);
+  await network(page, false, true);
   await page.goto("/search/?p=2");
   await loaded(page);
   await page.locator('[data-search-view="map"]').click();

@@ -17,20 +17,20 @@ const rendered = new WeakMap<HTMLElement, string>();
 export function homeHeroMarkup(): string {
   return `<section class="home-intro" aria-labelledby="home-title">
     <div class="home-intro-copy">
-      <p class="eyebrow">Property, without borders</p>
-      <h1 id="home-title" class="home-inventory-heading"><span class="home-inventory-total" data-loaded-count data-user-content>0</span> <span class="home-inventory-label" data-home-listing-label data-i18n="listings loaded">listings loaded</span></h1>
+      <p class="eyebrow">A clearer view of home</p>
+      <h1 id="home-title"><span>Find your</span><br><em>next place.</em></h1>
+      <p class="home-intro-description">From your first home to a new horizon. Discover property, connect directly, and make your next move.</p>
       <div id="home-search-slot" class="home-intro-search"></div>
-      <a class="home-explore-link" href="#home-listings">Explore the listings ${arrow}</a>
-      <div class="home-intro-note">An independent, open property network. Free to explore. Free to publish. Always make your own checks.</div>
+      <div class="home-intro-note"><span class="home-inventory-total" data-loaded-count data-user-content>0</span> <span data-home-listing-label data-i18n="listings loaded">listings loaded</span><span class="home-note-divider" aria-hidden="true"></span><span>Open to explore. Free to publish.</span></div>
     </div>
-    <div class="home-intro-art">
-      <h2 id="home-latest-title" class="home-latest-heading">Latest listings</h2>
-      <div class="home-orbit" aria-hidden="true"><span></span><span></span></div>
-      <img class="home-architecture" src="/assets/images/home-architecture.svg" alt="" width="640" height="520" decoding="async" fetchpriority="high">
-      <span class="home-art-caption">01 / A different perspective</span>
-      <div id="home-spotlight" hidden></div>
-    </div>
-  </section>`;
+    <figure class="home-intro-art">
+      <img class="home-architecture" src="/assets/images/home-residence.jpg" alt="Modern residence with expansive windows, a sunlit terrace, and a swimming pool" width="1400" height="933" decoding="async" fetchpriority="high">
+      <div class="home-photo-label"><span class="home-photo-index" aria-hidden="true">SE / 01</span><span>A different perspective.<br><strong>A world of possibilities.</strong></span></div>
+      <figcaption class="home-art-caption">Architectural inspiration. Not a property listing.</figcaption>
+    </figure>
+  </section>
+  <section class="home-values" aria-label="The Screen Estate approach"><div><span class="home-value-number" aria-hidden="true">01</span><p><strong>A wider perspective</strong><span>Explore places near and far.</span></p></div><div><span class="home-value-number" aria-hidden="true">02</span><p><strong>A direct connection</strong><span>Get to know the publisher.</span></p></div><div><span class="home-value-number" aria-hidden="true">03</span><p><strong>Your next move, your way</strong><span>No account needed to browse.</span></p></div></section>
+  <section class="home-recent" aria-labelledby="home-latest-title"><div class="home-recent-heading"><p class="eyebrow">Just arrived</p><h2 id="home-latest-title" class="home-latest-heading">New to the network</h2></div><div id="home-spotlight" hidden></div></section>`;
 }
 
 export function renderHomeSpotlight(

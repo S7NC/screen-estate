@@ -6,7 +6,7 @@ export interface LanguageMetadata {
 
 // Metadata only, not a claim of translation support. Dictionaries determine availability.
 export const languageCatalog = {
-  en: { nativeName: "English", locale: "en-GB", dir: "ltr" },
+  en: { nativeName: "English", locale: "en-US", dir: "ltr" },
   nl: { nativeName: "Nederlands", locale: "nl-NL", dir: "ltr" },
   fr: { nativeName: "Français", locale: "fr-BE", dir: "ltr" },
   de: { nativeName: "Deutsch", locale: "de-DE", dir: "ltr" },

@@ -19,7 +19,7 @@ async function network(page: Page, instrumentMap = false) {
     { title: "Utrecht projection fixture", longitude: 5.12, latitude: 52.09 },
     { title: "Delft projection fixture", longitude: 4.36, latitude: 52.01 },
     {
-      title: "New York must not change Europe bounds",
+      title: "New York projection fixture",
       longitude: -74,
       latitude: 40.71,
     },
@@ -118,7 +118,11 @@ test("Home shows all active transactions and submits search parameters to Search
   await network(page);
   await page.goto("/");
   await expect(page.locator(".property-card")).toHaveCount(3);
-  await expect(page.locator("#home-title")).toHaveText("3 listings loaded");
+  await expect(page.locator("#home-title span")).toHaveText("Find your");
+  await expect(page.locator("#home-title em")).toHaveText("next place.");
+  await expect(page.locator(".home-intro-note [data-loaded-count]")).toHaveText(
+    "3",
+  );
   const form = page.locator("#search-form");
   await expect(form.locator('[name="location"]')).toHaveAccessibleName(
     "Place or region",
@@ -226,7 +230,11 @@ for (const width of [390, 1100, 1280]) {
     await expect(page).toHaveURL("http://127.0.0.1:5173/");
     await expect(page.locator(".home-search #search-form")).toBeVisible();
     await expect(page.locator("#property-map")).toHaveCount(0);
-    await expect(page.locator("#home-title")).toHaveText("3 listings loaded");
+    await expect(page.locator("#home-title span")).toHaveText("Find your");
+    await expect(page.locator("#home-title em")).toHaveText("next place.");
+    await expect(
+      page.locator(".home-intro-note [data-loaded-count]"),
+    ).toHaveText("3");
     await openMenu(page);
     await panel
       .getByRole("link", { name: "How it works", exact: true })
@@ -234,7 +242,10 @@ for (const width of [390, 1100, 1280]) {
     await expect(page).toHaveURL(/\/guides\/$/);
     await expect(page.locator("#search-form")).toHaveCount(0);
     await expect(
-      page.getByRole("heading", { name: "How Vastgoed works", exact: true }),
+      page.getByRole("heading", {
+        name: "How Screen Estate works",
+        exact: true,
+      }),
     ).toBeVisible();
     await openMenu(page);
     await page
@@ -286,7 +297,7 @@ async function projection(
 }
 
 for (const width of [390, 1280]) {
-  test(`${width}px real MapLibre starts over Europe with full-width map above cards and pins follow zoom, pan and resize`, async ({
+  test(`${width}px real MapLibre starts over the US with full-width map above cards and pins follow zoom, pan and resize`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -334,15 +345,23 @@ for (const width of [390, 1280]) {
       center: window.__testMap.getCenter().toArray(),
       bounds: window.__testMap.getBounds().toArray(),
     }));
-    expect(initial.center[0]).toBeGreaterThan(0);
-    expect(initial.center[0]).toBeLessThan(25);
-    expect(initial.center[1]).toBeGreaterThan(45);
-    expect(initial.center[1]).toBeLessThan(65);
-    expect(initial.bounds[0][0]).toBeLessThanOrEqual(-25 + 0.01);
-    expect(initial.bounds[1][0]).toBeGreaterThanOrEqual(45 - 0.01);
-    expect(initial.bounds[0][1]).toBeLessThanOrEqual(34 + 0.01);
-    expect(initial.bounds[1][1]).toBeGreaterThanOrEqual(71 - 0.01);
-    expect(initial.bounds[0][0]).toBeGreaterThan(-74);
+    expect(initial.center[0]).toBeGreaterThan(-100);
+    expect(initial.center[0]).toBeLessThan(-90);
+    expect(initial.center[1]).toBeGreaterThan(35);
+    expect(initial.center[1]).toBeLessThan(45);
+    expect(initial.bounds[0][0]).toBeLessThanOrEqual(-125 + 0.01);
+    expect(initial.bounds[1][0]).toBeGreaterThanOrEqual(-66 - 0.01);
+    expect(initial.bounds[0][1]).toBeLessThanOrEqual(24 + 0.01);
+    expect(initial.bounds[1][1]).toBeGreaterThanOrEqual(50 - 0.01);
+    expect(initial.bounds[1][0]).toBeLessThan(4.36);
+    await projection(page, points);
+    await page.locator("#search-area").click();
+    await expect(page.locator(".property-card h3")).toHaveText([
+      "New York projection fixture",
+    ]);
+    await page.locator("#remove-area").click();
+    await expect(page.locator(".property-card")).toHaveCount(3);
+    await page.locator('[data-search-view="map"]').click();
     for (const zoom of [3, 5, 8]) {
       await page.evaluate(
         (zoom) => window.__testMap.jumpTo({ center: [5, 52], zoom }),

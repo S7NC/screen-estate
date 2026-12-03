@@ -9,18 +9,18 @@ const sources = [
   ["assets/presskit/MISSION.md", "MISSION.md"],
   ["assets/presskit/README.md", "README.md"],
   [
-    "assets/images/copperplate/vastgoed-net-dark-ink.svg",
-    "copperplate/vastgoed-net-dark-ink.svg",
+    "assets/images/screen-estate-dark.svg",
+    "screen-estate-dark.svg",
   ],
   [
-    "assets/images/copperplate/vastgoed-net-light-ink.svg",
-    "copperplate/vastgoed-net-light-ink.svg",
+    "assets/images/screen-estate-light.svg",
+    "screen-estate-light.svg",
   ],
 ];
 
 // Validate all inputs before replacing the downloadable archive.
 await Promise.all(sources.map(([source]) => access(new URL(source, root))));
-const destination = new URL("assets/presskit/vastgoed-net-presskit.zip", root);
+const destination = new URL("assets/presskit/screen-estate-presskit.zip", root);
 const output = createWriteStream(destination);
 const complete = finished(output);
 const archive = new ZipArchive({ zlib: { level: 9 } });

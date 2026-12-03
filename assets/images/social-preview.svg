@@ -1,32 +1,31 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Source branding reference: Vastgoed.org house/key geometry; public wordmark: vastgoed.net. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
-  <title id="title">vastgoed.net - Property, without borders.</title>
-  <desc id="description">Explore properties. Publish your property for free. An open real estate network, powered by Nostr.</desc>
-  <rect width="1200" height="630" fill="#22392e"/>
-  <g fill="none" stroke="#819077" stroke-width="1" opacity="0.18">
-    <path d="M774 0v526M1200 110H774M1200 440H774"/>
-    <circle cx="981" cy="275" r="190"/>
-  </g>
-  <g fill="none" stroke="#dceda7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <g transform="translate(70 52) scale(1.25)">
-      <path d="M3 34V15L18 4l15 11v19H22V21l-8 6v10H3"/>
-      <path d="m9 19 9-6.5 9 6.5"/>
+  <title id="title">Screen Estate | Property, in perspective.</title>
+  <desc id="description">Screen Estate at screenestate.com. A navy and blue architectural composition with a framed skyline.</desc>
+  <defs>
+    <clipPath id="card"><rect width="1200" height="630"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1200" height="630" fill="#102344"/>
+    <path d="M752 0h448v630H752z" fill="#2458eb"/>
+    <g fill="none" stroke="#edf3ff" stroke-opacity="0.16">
+      <path d="M800 0v630M880 0v630M960 0v630M1040 0v630M1120 0v630M752 75h448M752 155h448M752 235h448M752 315h448M752 395h448M752 475h448M752 555h448"/>
+      <path d="M672 630 1200 102M752 630l448-448"/>
     </g>
-    <g transform="translate(810 102) scale(9.5)" opacity="0.25">
-      <path d="M3 34V15L18 4l15 11v19H22V21l-8 6v10H3"/>
-      <path d="m9 19 9-6.5 9 6.5"/>
+    <g fill="none" stroke="#ffffff" stroke-width="14" stroke-linejoin="miter">
+      <path d="M1112 221v-88H824v352h288v-88"/>
+      <path d="M888 421V313h64V229h88v192M952 313v108M860 421h208M1084 309h56"/>
     </g>
-  </g>
-  <g font-family="Arial, Helvetica, sans-serif">
-    <text x="132" y="88" fill="#f6f5ef" font-size="32" font-weight="700" letter-spacing="-1">vastgoed.net</text>
-    <text fill="#f6f5ef" font-size="82" font-weight="700" letter-spacing="-3.5">
-      <tspan x="72" y="255">Property,</tspan>
-      <tspan x="72" y="346">without borders.</tspan>
-    </text>
-    <text x="75" y="415" fill="#dceda7" font-size="26">Explore properties. Publish your property for free.</text>
-    <path d="M72 526H1128" stroke="#819077" stroke-opacity="0.55"/>
-    <text x="74" y="573" fill="#f6f5ef" font-size="21">An open real estate network, powered by Nostr.</text>
-    <text x="1128" y="573" text-anchor="end" fill="#dceda7" font-size="23" font-weight="700">vastgoed.net</text>
+    <g fill="none" stroke-width="5">
+      <path d="M120 79V63H64v56h56v-16" stroke="#ffffff"/>
+      <path d="M77 106V88h13V76h17v30M90 88v18M72 106h40M115 91h11" stroke="#edf3ff"/>
+    </g>
+    <g font-family="Arial, Helvetica, system-ui, sans-serif">
+      <text x="148" y="105" fill="#ffffff" font-size="38" letter-spacing="-1">Screen <tspan font-weight="700">Estate</tspan></text>
+      <text x="60" y="284" fill="#ffffff" font-size="76" letter-spacing="-3" font-weight="700">Property,</text>
+      <text x="60" y="370" fill="#ffffff" font-size="76" letter-spacing="-3" font-weight="700">in perspective.</text>
+      <text x="64" y="428" fill="#edf3ff" font-size="24">An open real estate network.</text>
+      <path d="M64 520h624" stroke="#edf3ff" stroke-opacity="0.3"/>
+      <text x="64" y="567" fill="#ffffff" font-size="24" letter-spacing="0.5">screenestate.com</text>
+    </g>
   </g>
 </svg>

@@ -8,22 +8,22 @@ body:not(.dashboard-client) .publish-section.publish-editorial {
   width: 100%;
   margin-inline: 0;
   padding: clamp(28px, 4vw, 64px) max(32px, calc((100% - var(--page-width)) / 2));
-  border-top: 1px solid #173e35;
+  border-top: 1px solid var(--line);
   border-radius: 0;
-  background: #f0eee4;
-  color: #173e35;
+  background: var(--pale, #edf3ff);
+  color: var(--navy, #102344);
 }
 .publish-editorial > * { min-width: 0; }
 body:not(.dashboard-client) .publish-editorial .eyebrow {
   margin: 0 0 28px;
-  color: #994525;
-  font-size: 10px;
+  color: var(--primary, #2458eb);
+  font-size: 12px;
   letter-spacing: .16em;
 }
 body:not(.dashboard-client) .publish-editorial h2 {
   max-width: none;
   margin: 0 0 24px;
-  color: #173e35;
+  color: var(--navy, #102344);
   font-size: clamp(48px, 5.3vw, 88px);
   line-height: 1.02;
   letter-spacing: -.055em;
@@ -33,7 +33,7 @@ body:not(.dashboard-client) .publish-editorial h2 {
 body:not(.dashboard-client) .publish-editorial .publish-description {
   max-width: 370px;
   margin: 0 0 28px;
-  color: #526055;
+  color: var(--muted, #607087);
   font-size: 15px;
   line-height: 1.8;
 }
@@ -51,31 +51,31 @@ body:not(.dashboard-client) .publish-editorial .button {
   max-width: 100%;
   margin: 0;
   padding: 14px 22px;
-  border: 1px solid #a34a29;
-  border-radius: 2px;
-  background: #a34a29;
-  color: #fffdf7;
+  border: 1px solid var(--primary, #2458eb);
+  border-radius: 10px;
+  background: var(--primary, #2458eb);
+  color: #ffffff;
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
 }
 .publish-editorial .button > span:last-child { font-size: 23px; line-height: 1; }
 body:not(.dashboard-client) .publish-editorial .button:hover {
-  border-color: #81391e;
-  background: #81391e;
-  color: #fffdf7;
+  border-color: var(--primary-hover, #1944bd);
+  background: var(--primary-hover, #1944bd);
+  color: #ffffff;
 }
 .publish-editorial .text-link {
   min-height: 44px;
   padding-block: 10px;
-  color: #173e35;
-  font-size: 12px;
+  color: var(--navy, #102344);
+  font-size: 14px;
   line-height: 1.5;
 }
-.publish-editorial a:focus-visible { outline: 2px solid #173e35; outline-offset: 5px; }
+.publish-editorial a:focus-visible { outline: 2px solid var(--primary, #2458eb); outline-offset: 5px; }
 body:not(.dashboard-client) .publish-editorial .publish-disclaimer {
   margin: 16px 0 0;
-  color: #526055;
+  color: var(--muted, #607087);
   font-size: 12px;
 }
 .publish-editorial small { font-size: inherit; }
@@ -84,8 +84,8 @@ body:not(.dashboard-client) .publish-editorial .publish-disclaimer {
 .publish-editorial .publish-art-caption {
   display: block;
   margin: 4px 0 32px 12%;
-  color: #526055;
-  font-size: 9px;
+  color: var(--muted, #607087);
+  font-size: 11px;
   letter-spacing: .14em;
   text-transform: uppercase;
 }
@@ -96,17 +96,17 @@ body:not(.dashboard-client) .publish-editorial .publish-steps {
   gap: 24px;
   margin: 40px 0 0;
   padding: 22px 0;
-  border-block: 1px solid #173e3533;
+  border-block: 1px solid #10234426;
   list-style: none;
 }
 body:not(.dashboard-client) .publish-editorial .publish-steps :is(li, li:first-child) { display: flex; align-items: baseline; gap: 14px; min-height: 0; padding: 0; border: 0; font-size: 12px; }
 body:not(.dashboard-client) .publish-editorial .publish-steps li::before { content: none; }
-body:not(.dashboard-client) .publish-editorial .publish-steps .step-number { display: inline; color: #994525; font-family: var(--serif, Georgia, serif); font-size: 20px; font-style: italic; }
+body:not(.dashboard-client) .publish-editorial .publish-steps .step-number { display: inline; color: var(--primary, #2458eb); font-family: var(--sans); font-size: 20px; font-weight: 600; }
 body:not(.dashboard-client) .publish-editorial .publish-fineprint {
   grid-column: 1 / -1;
   max-width: 720px;
   margin: 18px 0 0;
-  color: #526055;
+  color: var(--muted, #607087);
   font-size: 11px;
   line-height: 1.7;
 }
@@ -134,15 +134,15 @@ body:not(.dashboard-client) .publish-editorial .publish-fineprint {
   .publish-editorial .text-link { align-self: flex-start; }
 }
 
-/* Publishing controls share the site's warm paper and forest palette. */
+/* Publishing controls share the public and dashboard brand tokens. */
 .publishing-identity {
   min-width: 0;
   margin-block: 24px;
   padding: clamp(18px, 3vw, 28px);
-  border: 1px solid var(--line, #d9ddd0);
+  border: 1px solid var(--line, #dce4ef);
   border-radius: var(--radius, 5px);
-  background: var(--surface, #fffdf7);
-  color: var(--ink, #243d34);
+  background: var(--surface, #ffffff);
+  color: var(--ink, #253650);
 }
 
 .publishing-identity h3 {
@@ -155,12 +155,12 @@ body:not(.dashboard-client) .publish-editorial .publish-fineprint {
   line-height: 1.65;
 }
 .publishing-identity > p:not(.publishing-public-key) {
-  color: var(--muted, #667168);
+  color: var(--muted, #607087);
 }
 .publishing-identity .publishing-public-key {
   padding: 12px 14px;
-  border-left: 3px solid var(--forest, #163e32);
-  background: var(--sage, #e8ecdf);
+  border-left: 3px solid var(--primary, #2458eb);
+  background: var(--pale, #edf3ff);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 0.8rem;
   overflow-wrap: anywhere;
@@ -178,15 +178,15 @@ body:not(.dashboard-client) .publish-editorial .publish-fineprint {
 }
 .signing-choices button {
   flex: 1 1 210px;
-  border: 1px solid var(--line, #d9ddd0);
+  border: 1px solid var(--line, #dce4ef);
   background: transparent;
-  color: var(--forest, #163e32);
+  color: var(--navy, #102344);
 }
 .signing-choices button:not(:disabled):hover,
 .signing-choices button[aria-pressed="true"] {
-  border-color: var(--forest, #163e32);
-  background: var(--sage, #e8ecdf);
-  color: var(--forest, #163e32);
+  border-color: var(--primary, #2458eb);
+  background: var(--pale, #edf3ff);
+  color: var(--primary, #2458eb);
 }
 .publishing-identity .publishing-edit-warning {
   margin: 12px 0 0;
@@ -195,14 +195,14 @@ body:not(.dashboard-client) .publish-editorial .publish-fineprint {
 .key-backup-panel {
   margin-top: 22px;
   padding-top: 22px;
-  border-top: 1px solid var(--line, #d9ddd0);
+  border-top: 1px solid var(--line, #dce4ef);
 }
 .key-backup-panel h4 {
   margin: 0 0 10px;
   font-size: 1rem;
 }
 .key-backup-panel .key-backup-warning {
-  color: var(--orange, #ba481e);
+  color: #8a5318;
   font-weight: 600;
 }
 .key-backup-panel .key-ack {
@@ -211,7 +211,7 @@ body:not(.dashboard-client) .publish-editorial .publish-fineprint {
   gap: 12px;
   margin-top: 18px;
   padding: 14px;
-  border: 1px solid var(--line, #d9ddd0);
+  border: 1px solid var(--line, #dce4ef);
   border-radius: var(--radius, 5px);
   font-size: 0.85rem;
   line-height: 1.6;
@@ -224,18 +224,18 @@ body:not(.dashboard-client) .publish-editorial .publish-fineprint {
   min-height: 0;
   margin: 3px 0 0;
   padding: 0;
-  accent-color: var(--forest, #163e32);
+  accent-color: var(--primary, #2458eb);
 }
 .key-ack:has(input:disabled) {
-  color: var(--muted, #667168);
+  color: var(--muted, #607087);
   cursor: not-allowed;
 }
 .key-ack:has(input:checked) {
-  background: var(--sage, #e8ecdf);
-  border-color: var(--forest, #163e32);
+  background: var(--pale, #edf3ff);
+  border-color: var(--primary, #2458eb);
 }
 .publishing-identity :focus-visible {
-  outline: 2px solid var(--orange, #ba481e);
+  outline: 2px solid var(--primary, #2458eb);
   outline-offset: 3px;
 }
 
@@ -243,13 +243,13 @@ body:not(.dashboard-client) .publish-editorial .publish-fineprint {
   max-width: 720px;
   margin-bottom: 28px;
   padding-left: 20px;
-  border-left: 3px solid var(--orange, #ba481e);
+  border-left: 3px solid var(--primary, #2458eb);
 }
 .guest-composer-intro h2 {
   margin-bottom: 10px;
 }
 .guest-composer-intro p {
-  color: var(--muted, #667168);
+  color: var(--muted, #607087);
   line-height: 1.7;
 }
 .composer-photo-queue {
@@ -263,9 +263,9 @@ body:not(.dashboard-client) .publish-editorial .publish-fineprint {
 .composer-photo-item {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--line, #d9ddd0);
+  border: 1px solid var(--line, #dce4ef);
   border-radius: var(--radius, 5px);
-  background: var(--surface, #fffdf7);
+  background: var(--surface, #ffffff);
 }
 .composer-photo-item img {
   display: block;
@@ -289,7 +289,7 @@ body:not(.dashboard-client) .publish-editorial .publish-fineprint {
   display: block;
   width: calc(100% - 24px);
   margin: 12px;
-  accent-color: var(--forest, #163e32);
+  accent-color: var(--primary, #2458eb);
 }
 
 @media (max-width: 540px) {

@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const origin = "http://127.0.0.1:5173";
-const artwork = "/assets/images/copperplate/vastgoed-net-";
+const artwork = "/assets/images/screen-estate-";
 
 async function offline(page: Page) {
   await page.route("**/*", (route) => {
@@ -26,21 +26,23 @@ async function brand(link: Locator, width: number, ink = "dark") {
   await expect(link).toBeVisible();
   await link.scrollIntoViewIfNeeded();
   await expect(link).toHaveAttribute("href", "/");
-  await expect(link).toHaveAccessibleName("Vastgoed.net - Home");
+  await expect(link).toHaveAccessibleName("Screen Estate - Home");
   await expect(
     link.locator(".brand-symbol, .brand-name, .brand-suffix, span"),
   ).toHaveCount(0);
   await expect(link.locator("img.brand-wordmark")).toHaveCount(2);
   for (const variant of ["dark", "light"]) {
     const image = link.locator(`img.brand-wordmark.brand-ink-${variant}`);
-    await expect(image).toHaveAttribute("src", `${artwork}${variant}-ink.svg`);
-    await expect(image).toHaveAttribute("width", "1580");
-    await expect(image).toHaveAttribute("height", "544");
+    await expect(image).toHaveAttribute("src", `${artwork}${variant}.svg`);
+    await expect(image).toHaveAttribute("width", "620");
+    await expect(image).toHaveAttribute("height", "120");
     await expect
       .poll(() =>
         image.evaluate(
           (img: HTMLImageElement) =>
-            img.complete && img.naturalWidth > 0 && img.naturalHeight > 0,
+            img.complete &&
+            img.naturalWidth === 620 &&
+            img.naturalHeight === 120,
         ),
       )
       .toBe(true);
@@ -50,7 +52,7 @@ async function brand(link: Locator, width: number, ink = "dark") {
   const image = link.locator(`.brand-ink-${ink}`);
   const box = (await image.boundingBox())!;
   expect(box.width).toBeCloseTo(width, 1);
-  expect(box.height).toBeCloseTo((width * 544) / 1580, 1);
+  expect(box.height).toBeCloseTo((width * 120) / 620, 1);
   const linkBox = (await link.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(linkBox.x - 1);
   expect(box.y).toBeGreaterThanOrEqual(linkBox.y - 1);
@@ -93,7 +95,7 @@ async function noOverflow(page: Page) {
 }
 
 for (const viewport of [390, 1280]) {
-  const logoWidth = viewport <= 800 ? 155 : 190;
+  const logoWidth = viewport <= 800 ? 180 : 218;
   test(`${viewport}px local artwork, home destinations and theme-stable geometry`, async ({
     page,
   }) => {
@@ -195,9 +197,9 @@ test("wordmark has visible keyboard focus and localized home names", async ({
     await page
       .locator(".site-footer [data-language-select]")
       .selectOption(language);
-    await expect(header).toHaveAccessibleName(`Vastgoed.net - ${home}`);
+    await expect(header).toHaveAccessibleName(`Screen Estate - ${home}`);
     await expect(page.locator(".site-footer .wordmark")).toHaveAccessibleName(
-      `Vastgoed.net - ${home}`,
+      `Screen Estate - ${home}`,
     );
     const destination = new URL(
       (await header.getAttribute("href"))!,
@@ -217,7 +219,7 @@ for (const width of [800, 801]) {
     await page.goto("/");
     await brand(
       page.locator(".site-header .wordmark"),
-      width <= 800 ? 155 : 190,
+      width <= 800 ? 180 : 218,
     );
     await noOverflow(page);
   });
@@ -233,12 +235,12 @@ test.describe("static preview without JavaScript", () => {
     const head = (await response!.text()).split("</head>")[0];
     expect(head.match(/<title>/g)).toHaveLength(1);
     expect(head).toContain(
-      "<title>Vastgoed.net | Find and publish property for free</title>",
+      "<title>Screen Estate | Find and publish property for free</title>",
     );
     expect(head.match(/name="description"/g)).toHaveLength(1);
     expect(head).not.toMatch(/Thoughts|@ghost|default[-_]image/i);
-    await brand(page.locator(".site-header .wordmark"), 190);
-    await brand(page.locator(".site-footer .wordmark"), 190, "light");
+    await brand(page.locator(".site-header .wordmark"), 218);
+    await brand(page.locator(".site-footer .wordmark"), 218, "light");
     for (const key of ["og:image", "twitter:image"]) {
       const selector = key.startsWith("og:")
         ? `meta[property="${key}"]`
@@ -246,7 +248,7 @@ test.describe("static preview without JavaScript", () => {
       await expect(page.locator(selector)).toHaveCount(1);
       await expect(page.locator(selector)).toHaveAttribute(
         "content",
-        "https://vastgoed.net/assets/images/social-preview.png",
+        "https://screenestate.com/assets/images/social-preview.png",
       );
     }
     await expect(

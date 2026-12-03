@@ -43,7 +43,7 @@ export function generateBrowserKey(): GeneratedKey {
     backup() {
       assertActive();
       return [
-        "Vastgoed.net Nostr Key Backup",
+        "Screen Estate Nostr Key Backup",
         "",
         `Recovery words (BIP39, English, 24 words): ${mnemonic}`,
         "Derivation: Nostr NIP-06 (BIP32/BIP44)",

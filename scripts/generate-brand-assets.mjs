@@ -1,4 +1,4 @@
-// Source branding reference: Vastgoed.org; render repository-authored SVGs only.
+// Render the repository-authored Screen Estate SVGs only.
 // Run explicitly with node scripts/generate-brand-assets.mjs, never during builds.
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -48,7 +48,7 @@ try {
       const page = await context.newPage();
       const data = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
       await page.setContent(
-        `<!doctype html><html><head><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#253c31}img{display:block;width:100%;height:100%}</style></head><body><img alt="" src="${data}"></body></html>`,
+        `<!doctype html><html><head><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102344}img{display:block;width:100%;height:100%}</style></head><body><img alt="" src="${data}"></body></html>`,
       );
       await page.locator("img").evaluate(async (image) => {
         await image.decode();

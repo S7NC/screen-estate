@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#253c31"/><path d="M10 36V19L24 9l14 10v17H28V24l-8 6v9H10m5-16 9-6 9 6" fill="none" stroke="#d9ed96" stroke-width="2.2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-labelledby="title">
+  <title id="title">Screen Estate</title>
+  <rect width="48" height="48" rx="10" fill="#102344"/>
+  <g fill="none" stroke-width="3" stroke-linejoin="miter">
+    <path d="M38 17V9H9v30h29v-8" stroke="#ffffff"/>
+    <path d="M16 32V23h7v-7h9v16M23 23v9M13 32h22M35 24h7" stroke="#edf3ff"/>
+  </g>
+</svg>

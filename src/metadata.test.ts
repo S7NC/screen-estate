@@ -21,7 +21,7 @@ const content = (head: string, key: string) => {
 const image =
   "https://preview.example/network/assets/images/social-preview.png";
 const alt =
-  "Vastgoed.net | Property, without borders. Explore properties. Publish your property for free.";
+  "Screen Estate | Property, without borders. Explore properties. Publish your property for free.";
 
 describe("server-rendered app metadata ownership", () => {
   it("leaves listing back navigation to the client except for the noscript fallback", () => {
@@ -65,9 +65,10 @@ describe("server-rendered app metadata ownership", () => {
       ["/search/", "Search"],
       ["/dashboard/#editor", "Place listing"],
       ["/guides/", "How it works"],
+      ["/dashboard/#editor", "Publish for free"],
     ]);
     expect(header).toMatch(
-      /<a class="wordmark" href="[^"]+" aria-label="Vastgoed.net - Home"/,
+      /<a class="wordmark" href="[^"]+" aria-label="Screen Estate - Home"/,
     );
     expect(header).toMatch(
       /id="site-navigation"[\s\S]*<button[^>]*data-connect>Sign In<\/button>[\s\S]*<\/div>/,
@@ -100,15 +101,15 @@ describe("server-rendered app metadata ownership", () => {
     );
     expect(html).toContain('href="/network/assets/css/presskit.css"');
     for (const ink of ["dark", "light"]) {
-      const file = `vastgoed-net-${ink}-ink.svg`;
-      const path = `/network/assets/images/copperplate/${file}`;
-      expect(html).toContain(`<img src="${path}" width="1580" height="544"`);
+      const file = `screen-estate-${ink}.svg`;
+      const path = `/network/assets/images/${file}`;
+      expect(html).toContain(`<img src="${path}" width="620" height="120"`);
       expect(html).toContain(`href="${path}" download="${file}"`);
-      expect(themeSource(`assets/images/copperplate/${file}`)).toContain(
-        'viewBox="33 17 1580 544"',
+      expect(themeSource(`assets/images/${file}`)).toContain(
+        'viewBox="0 0 620 120"',
       );
     }
-    for (const file of ["vastgoed-net-presskit.zip", "MISSION.md"]) {
+    for (const file of ["screen-estate-presskit.zip", "MISSION.md"]) {
       expect(html).toContain(
         `href="/network/assets/presskit/${file}" download="${file}"`,
       );
@@ -121,10 +122,15 @@ describe("server-rendered app metadata ownership", () => {
       )) {
       expect(html).toContain(paragraph);
     }
-    expect(html).toContain("including the diamond and .net domain");
+    expect(html).toContain(
+      "Keep the original proportions and the full wordmark.",
+    );
+    expect(html).toContain(
+      "It does not verify the publisher's identity, property ownership, or the accuracy of the listing.",
+    );
     expect(html).not.toContain('id="publish-title"');
     const zip = readFileSync(
-      new URL("../assets/presskit/vastgoed-net-presskit.zip", import.meta.url),
+      new URL("../assets/presskit/screen-estate-presskit.zip", import.meta.url),
     );
     expect(zip.subarray(0, 4).toString("hex")).toBe("504b0304");
   });
@@ -171,23 +177,23 @@ describe("server-rendered app metadata ownership", () => {
   });
 
   it.each([
-    ["home", "/", "Vastgoed.net | Find and publish property for free"],
-    ["search", "/search/", "Search property | Vastgoed.net"],
-    ["contact", "/contact/", "Contact | Vastgoed.net"],
-    ["about", "/about/", "About Vastgoed | Vastgoed.net"],
-    ["presskit", "/presskit/", "Presskit | Vastgoed.net"],
+    ["home", "/", "Screen Estate | Find and publish property for free"],
+    ["search", "/search/", "Search property | Screen Estate"],
+    ["contact", "/contact/", "Contact | Screen Estate"],
+    ["about", "/about/", "About Screen Estate | Screen Estate"],
+    ["presskit", "/presskit/", "Presskit | Screen Estate"],
     [
       "dashboard",
       "/dashboard/",
-      "Publish and manage your property | Vastgoed.net",
+      "Publish and manage your property | Screen Estate",
     ],
     [
       "listing",
       "/listing/",
-      "Property on the open real estate network | Vastgoed.net",
+      "Property on the open real estate network | Screen Estate",
     ],
-    ["profile", "/profile/", "Property publishers on Nostr | Vastgoed.net"],
-    ["index", "/guides/", "How open real estate works | Vastgoed.net"],
+    ["profile", "/profile/", "Property publishers on Nostr | Screen Estate"],
+    ["index", "/guides/", "How open real estate works | Screen Estate"],
   ])(
     "%s owns exactly one metadata set with request-aware URLs",
     (template, route, title) => {
@@ -199,6 +205,7 @@ describe("server-rendered app metadata ownership", () => {
       expect(head).toContain(`<title>${title}</title>`);
       expect(content(head, "description")).not.toBe("");
       expect(content(head, "og:title")).toBe(title);
+      expect(content(head, "og:site_name")).toBe("Screen Estate");
       expect(content(head, "twitter:title")).toBe(title);
       expect(content(head, "og:description")).toBe(
         content(head, "description"),
@@ -244,13 +251,13 @@ describe("server-rendered app metadata ownership", () => {
     expect(schema).toMatchObject({
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: "Vastgoed.net",
+      name: "Screen Estate",
       url: "https://preview.example/network/",
       image,
       publisher: {
         "@type": "Organization",
-        name: "Vastgoed.net",
-        sameAs: ["https://vastgoed.org/"],
+        name: "Screen Estate",
+        sameAs: ["https://screenestate.com/"],
         logo: {
           "@type": "ImageObject",
           url: "https://preview.example/network/assets/images/apple-touch-icon.png",
@@ -382,29 +389,29 @@ describe("shared brand assets", () => {
     },
   );
 
-  it("keeps the icon local and uses complete Copperplate images for wordmarks", () => {
-    const svg = themeSource("assets/images/vastgoed-mark.svg");
-    expect(svg).toContain('viewBox="0 0 36 40"');
-    expect(
-      [...svg.matchAll(/<path d="([^"]+)"/g)].map((match) => match[1]),
-    ).toEqual(["M3 34V15L18 4l15 11v19H22V21l-8 6v10H3", "m9 19 9-6.5 9 6.5"]);
-    expect(svg).toContain('stroke="currentColor"');
-    expect(svg).not.toMatch(/(?:href|src)="https?:|<image|<script/);
+  it("keeps the icon local and uses complete Screen Estate images for wordmarks", () => {
+    const svg = themeSource("assets/images/favicon.svg");
+    expect(svg).toContain('viewBox="0 0 48 48"');
+    expect(svg).toContain('<title id="title">Screen Estate</title>');
+    expect(svg).toMatch(/<path\b/);
+    expect(svg).not.toMatch(
+      /\b(?:href|src)\s*=|<image|<script|<foreignObject|\bon\w+\s*=|url\s*\(/i,
+    );
     const css = themeSource("assets/css/brand.css");
-    expect(css).toContain("--brand-logo-width: 190px");
-    expect(css).toContain("--brand-logo-width: 155px");
-    expect(css).toContain("aspect-ratio: 1580 / 544");
+    expect(css).toContain("--brand-logo-width: 218px");
+    expect(css).toMatch(
+      /@media \(max-width: 800px\)\s*\{\s*:root\s*\{\s*--brand-logo-width: 180px/,
+    );
+    expect(css).toContain("aspect-ratio: 620 / 120");
     expect(css).not.toContain("mask:");
     expect(css).not.toMatch(/https?:\/\//);
     const { hbs, render } = createThemeRenderer();
     const markup = hbs.compile('{{> "brand"}}')({});
     expect(markup.match(/<img /g)).toHaveLength(2);
     for (const ink of ["dark", "light"])
-      expect(markup).toContain(
-        `images/copperplate/vastgoed-net-${ink}-ink.svg`,
-      );
+      expect(markup).toContain(`images/screen-estate-${ink}.svg`);
     const html = render("home");
-    expect(html.match(/aria-label="Vastgoed.net - Home"/g)).toHaveLength(2);
+    expect(html.match(/aria-label="Screen Estate - Home"/g)).toHaveLength(2);
     expect(html).not.toContain('class="domain-switch"');
     expect(html).not.toMatch(
       /<a class="wordmark"[^>]+href="https?:\/\/vastgoed\.org/,

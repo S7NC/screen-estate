@@ -653,8 +653,8 @@ async function createMap() {
       container: "property-map",
       style: "https://tiles.openfreemap.org/styles/positron",
       bounds: [
-        [-25, 34],
-        [45, 71],
+        [-125, 24],
+        [-66, 50],
       ],
       fitBoundsOptions: { padding: 24, maxZoom: 3.5 },
       renderWorldCopies: false,
@@ -778,7 +778,7 @@ function renderResults() {
         : "";
   document.querySelector("#listing-grid")!.innerHTML = filtered.length
     ? pageListings.map(card).join("")
-    : `<div class="empty-state"><div class="empty-illustration" aria-hidden="true"></div><p class="eyebrow">An open door to something new</p><h3>${searchBusy ? "Exploring the property network..." : "Your next place is out there."}</h3><p>${searchBusy ? "Searching connected relays for property listings. Results will appear as they arrive." : "No matching properties loaded yet. Try a broader search or load more from the network."}</p><a class="button" href="${route("dashboard")}#editor">Have a place to share? Publish for free</a><p class="empty-caption">Your property. Your identity. No listing fee from Vastgoed.</p><a class="text-link" href="/guides/#newsletter">Get a fresh perspective. Join the email list</a></div>`;
+    : `<div class="empty-state"><div class="empty-illustration" aria-hidden="true"></div><p class="eyebrow">An open door to something new</p><h3>${searchBusy ? "Exploring the property network..." : "Your next place is out there."}</h3><p>${searchBusy ? "Searching connected relays for property listings. Results will appear as they arrive." : "No matching properties loaded yet. Try a broader search or load more from the network."}</p><a class="button" href="${route("dashboard")}#editor">Have a place to share? Publish for free</a><p class="empty-caption">Your property. Your identity. No listing fee from Screen Estate.</p><a class="text-link" href="/guides/#newsletter">Get a fresh perspective. Join the email list</a></div>`;
   const pagination = document.querySelector<HTMLElement>(
     "#listing-pagination",
   )!;
@@ -1451,10 +1451,10 @@ function mountClientShell(views: Record<string, HTMLElement>) {
   const icon = (path: string) =>
     `<svg class="client-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="${path}"/></svg>`;
   const retry = app.querySelector<HTMLElement>("#retry-publish");
-  app.innerHTML = `<div class="client-shell"><header class="client-mobile-bar"><a class="wordmark" href="${route("search")}">${brandMarkup()}</a><button id="client-menu" aria-expanded="false" aria-controls="client-sidebar" aria-label="Open navigation">${icon("M3 6h18 M3 12h18 M3 18h18")}</button></header><button class="client-backdrop" aria-label="Close navigation" tabindex="-1"></button><aside class="client-sidebar" id="client-sidebar" aria-label="Client sidebar"><a class="client-brand wordmark" href="${route("search")}">${brandMarkup()}</a><div class="client-account">${avatar ? `<img class="client-avatar" src="${escape(avatar)}" alt="" referrerpolicy="no-referrer">` : `<span class="client-avatar" aria-hidden="true">${escape(name.slice(0, 1).toUpperCase())}</span>`}<div><strong class="client-account-name">${escape(name)}</strong><span class="client-account-key" title="${pubkey ? npub(pubkey) : ""}">${pubkey ? `${npub(pubkey).slice(0, 13)}…${npub(pubkey).slice(-5)}` : "Extension or public npub"}</span></div></div><nav class="client-nav" aria-label="Dashboard navigation">${clientViews.map(([key, label, path]) => `<a href="#${key}" data-client-nav="${key}">${icon(path)}<span>${label}</span></a>`).join("")}</nav><div class="client-sidebar-footer"><a href="${route("search")}" class="client-browse">${icon("M3 11l9-8 9 8 M5 10v11h14V10 M10 21v-7h4v7")}Browse Properties</a><button class="client-account-switch button-secondary" id="switch-account">${pubkey ? "Switch account / Disconnect" : "Connect an account"}</button><p class="client-status" role="status" aria-live="polite">${pubkey ? "Loading account…" : "No private key required"}</p></div></aside><div class="client-workspace"><div class="client-view-heading"><div><p class="eyebrow">Vastgoed / Nostr client</p><h1 id="client-view-title">My Listings</h1></div>${pubkey ? '<button id="reload-dashboard" class="button-secondary button-small">Refresh from relays</button>' : ""}</div><div class="client-main"></div>${pubkey ? '<details class="client-coverage"><summary>Discovery coverage</summary><p id="dashboard-coverage" class="muted"></p><p class="muted">Results depend on the relays queried and may be incomplete. Empty replies can mean no matches, access restrictions, or a timeout.</p></details>' : ""}</div></div>`;
+  app.innerHTML = `<div class="client-shell"><header class="client-mobile-bar"><a class="wordmark" href="${route("search")}">${brandMarkup()}</a><button id="client-menu" aria-expanded="false" aria-controls="client-sidebar" aria-label="Open navigation">${icon("M3 6h18 M3 12h18 M3 18h18")}</button></header><button class="client-backdrop" aria-label="Close navigation" tabindex="-1"></button><aside class="client-sidebar" id="client-sidebar" aria-label="Client sidebar"><a class="client-brand wordmark" href="${route("search")}">${brandMarkup()}</a><div class="client-account">${avatar ? `<img class="client-avatar" src="${escape(avatar)}" alt="" referrerpolicy="no-referrer">` : `<span class="client-avatar" aria-hidden="true">${escape(name.slice(0, 1).toUpperCase())}</span>`}<div><strong class="client-account-name">${escape(name)}</strong><span class="client-account-key" title="${pubkey ? npub(pubkey) : ""}">${pubkey ? `${npub(pubkey).slice(0, 13)}…${npub(pubkey).slice(-5)}` : "Extension or public npub"}</span></div></div><nav class="client-nav" aria-label="Dashboard navigation">${clientViews.map(([key, label, path]) => `<a href="#${key}" data-client-nav="${key}">${icon(path)}<span>${label}</span></a>`).join("")}</nav><div class="client-sidebar-footer"><a href="${route("search")}" class="client-browse">${icon("M3 11l9-8 9 8 M5 10v11h14V10 M10 21v-7h4v7")}Browse Properties</a><button class="client-account-switch button-secondary" id="switch-account">${pubkey ? "Switch account / Disconnect" : "Connect an account"}</button><p class="client-status" role="status" aria-live="polite">${pubkey ? "Loading account…" : "No private key required"}</p></div></aside><div class="client-workspace"><div class="client-view-heading"><div><p class="eyebrow">Screen Estate / Publisher workspace</p><h1 id="client-view-title">My Listings</h1></div>${pubkey ? '<button id="reload-dashboard" class="button-secondary button-small">Refresh from relays</button>' : ""}</div><div class="client-main"></div>${pubkey ? '<details class="client-coverage"><summary>Discovery coverage</summary><p id="dashboard-coverage" class="muted"></p><p class="muted">Results depend on the relays queried and may be incomplete. Empty replies can mean no matches, access restrictions, or a timeout.</p></details>' : ""}</div></div>`;
   app.querySelectorAll<HTMLAnchorElement>("a.wordmark").forEach((link) => {
     link.href = route("home");
-    link.setAttribute("aria-label", "Vastgoed.net - Home");
+    link.setAttribute("aria-label", "Screen Estate - Home");
   });
   const main = app.querySelector(".client-main")!;
   app
@@ -3347,7 +3347,7 @@ function renderCurrentDetail() {
   app.innerHTML = renderListingDetail(listing, publisher, {
     back: route("search"),
     profile: route("profile", { pubkey: npub(listing.pubkey) }),
-    report: `mailto:hello@vastgoed.net?subject=${encodeURIComponent(`Listing report: ${listing.address}`)}`,
+    report: route("contact"),
   });
   bindListingGallery(app);
   if (existingMap && app.querySelector("#property-map")) {
@@ -3433,7 +3433,7 @@ async function boot() {
         );
         if (feedback)
           feedback.textContent =
-            "Email signup requires the live Vastgoed site. No subscription was created in this local preview.";
+            "Email signup requires the live Screen Estate site. No subscription was created in this local preview.";
       }),
     );
   app?.addEventListener(

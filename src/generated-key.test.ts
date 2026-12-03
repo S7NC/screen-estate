@@ -40,7 +40,7 @@ describe("generateBrowserKey", () => {
   it("backs up 24 checksum-valid recovery words and matching npub/nsec keys", async () => {
     const key = generateBrowserKey();
     const backup = key.backup();
-    expect(backup).toContain("Vastgoed.net");
+    expect(backup).toContain("Screen Estate Nostr Key Backup");
     expect(backup).toContain(
       "WARNING: This plaintext document contains your private key.",
     );

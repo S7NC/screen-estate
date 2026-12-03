@@ -3,17 +3,19 @@
 .language-flags .language-flag-button { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; margin: 0; padding: 3px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--forest); cursor: pointer; box-shadow: none; }
 .language-flags .language-flag-button svg { display: block; flex: none; width: 24px; height: 16px; }
 .language-flags .language-flag-button:hover { background: var(--surface); border-color: var(--line); }
-.language-flags .language-flag-button[aria-pressed="true"] { border-color: var(--forest); background: var(--surface); }
-.language-flags .language-flag-button:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+.language-flags .language-flag-button[aria-pressed="true"] { border-color: var(--primary); background: var(--pale); }
+.language-flags .language-flag-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .language-flags .language-native-name { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .client-sidebar-footer .language-control { margin: 18px 0; }
 .footer-preferences { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: start; gap: 24px 64px; padding: 24px 0; border-top: 1px solid #ffffff26; }
 .footer-language, .footer-preferences [data-currency-slot] { display: grid; gap: 10px; min-width: 0; }
 .footer-label, .footer-preferences label { font-size: 12px; font-weight: 500; }
-.footer-preferences label { display: grid; gap: 10px; color: #e2e8de; }
-.footer-preferences select { width: 240px; max-width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #ffffff66; border-radius: 4px; background: var(--forest-dark); color: #e2e8de; font: inherit; color-scheme: dark; }
-.footer-preferences small { display: block; max-width: 420px; color: #b7c6ba; font-size: 11px; line-height: 1.6; }
-.footer-preferences select:focus-visible { outline: 2px solid #e2e8de; outline-offset: 3px; }
+.footer-preferences label { display: grid; gap: 10px; color: inherit; }
+.footer-preferences select { width: 240px; max-width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #ffffff66; border-radius: 8px; background: var(--forest-dark); color: #edf3ff; font: inherit; color-scheme: dark; }
+.footer-preferences small { display: block; max-width: 420px; color: #b6c5dc; font-size: 12px; line-height: 1.6; }
+.footer-preferences select:focus-visible { outline: 2px solid #b7ceff; outline-offset: 3px; }
+.site-footer[data-brand-theme="light"] .footer-preferences select { background: var(--surface); color: var(--navy); border-color: var(--line); color-scheme: light; }
+.site-footer[data-brand-theme="light"] :is(.footer-preferences small, .footer-link-group h2, .footer-link-group a > span, .footer-bottom) { color: #607087; }
 .client-sidebar-footer .language-flags { gap: 8px; }
 .client-sidebar-footer .language-flags .language-flag-button { flex-basis: 36px; width: 36px; }
 .client-signup-prompt { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }

@@ -24,13 +24,13 @@ jobs:
       - run: npm run package
         env:
           VITE_PENDING_MEDIA_ENABLED: "true"
-      - run: npx gscan dist/vastgoed.zip --zip --verbose
-      - run: npx gscan dist/vastgoed.zip --zip --v5 --verbose
+      - run: npx gscan dist/screen-estate.zip --zip --verbose
+      - run: npx gscan dist/screen-estate.zip --zip --v5 --verbose
       - uses: actions/upload-artifact@v4
         with:
-          name: vastgoed-ghost-theme
+          name: screen-estate-ghost-theme
           path: |
-            dist/vastgoed.zip
+            dist/screen-estate.zip
             routes.yaml
 
   deploy:
@@ -50,7 +50,7 @@ jobs:
       - name: Download validated theme
         uses: actions/download-artifact@v4
         with:
-          name: vastgoed-ghost-theme
+          name: screen-estate-ghost-theme
           path: .
       - name: Upload theme to site
         env:
@@ -84,7 +84,7 @@ jobs:
           console.log(`::add-mask::${token}`);
 
           const body = new FormData();
-          body.append('file', new Blob([await readFile('dist/vastgoed.zip')], { type: 'application/zip' }), 'vastgoed.zip');
+          body.append('file', new Blob([await readFile('dist/screen-estate.zip')], { type: 'application/zip' }), 'screen-estate.zip');
           const response = await fetch(new URL('/ghost/api/admin/themes/upload/', site), {
             method: 'POST',
             headers: {

@@ -422,7 +422,9 @@ async function backup(page: Page) {
   const pending = page.waitForEvent("download");
   await page.locator("#download-key-backup").click();
   const download = await pending;
-  expect(download.suggestedFilename()).toMatch(/^vastgoed-key-[a-f0-9]+\.txt$/);
+  expect(download.suggestedFilename()).toMatch(
+    /^screen-estate-key-[a-f0-9]+\.txt$/,
+  );
   const path = await download.path();
   expect(path).not.toBeNull();
   const plaintext = await readFile(path!, "utf8");
@@ -2558,7 +2560,9 @@ test("invalid hidden draft images do not block info or initial publication", asy
   expect(mock.events.size).toBe(2);
 });
 
-test("missing profile country reports a field error and focuses the country picker", async ({ page }) => {
+test("missing profile country reports a field error and focuses the country picker", async ({
+  page,
+}) => {
   const mock = await network(page);
   await fillGuest(page);
   const country = page.locator('#listing-form [name="country"]');
@@ -2572,7 +2576,9 @@ test("missing profile country reports a field error and focuses the country pick
   expect(mock.writes).toHaveLength(0);
 });
 
-test("review exposes the exact public address before initial publication", async ({ page }) => {
+test("review exposes the exact public address before initial publication", async ({
+  page,
+}) => {
   const mock = await network(page);
   await fillGuest(page);
   const form = page.locator("#listing-form");
@@ -2591,9 +2597,14 @@ test("review exposes the exact public address before initial publication", async
   await page.locator("#composer-next").click();
   const review = page.locator("[data-publication-review]");
   await expect(review).toBeVisible();
-  for (const value of Object.values(address)) await expect(review).toContainText(value);
-  await expect(review).toContainText("Your address and confirmed map location will be public.");
-  await expect(review).toContainText("Selected local photos (not yet included)");
+  for (const value of Object.values(address))
+    await expect(review).toContainText(value);
+  await expect(review).toContainText(
+    "Your address and confirmed map location will be public.",
+  );
+  await expect(review).toContainText(
+    "Selected local photos (not yet included)",
+  );
   await extension(page);
   await page.locator("#choose-extension").click();
   expect(mock.events.size).toBe(0);
@@ -2603,11 +2614,17 @@ test("review exposes the exact public address before initial publication", async
   const initial = [...mock.events.values()][0];
   for (const [name, value] of Object.entries(address))
     expect(initial.tags).toContainEqual(["vastgoed", name, value]);
-  expect(initial.tags.some(([name]) => name === "image" || name === "vastgoed-pending-media")).toBe(false);
+  expect(
+    initial.tags.some(
+      ([name]) => name === "image" || name === "vastgoed-pending-media",
+    ),
+  ).toBe(false);
   expect(mock.uploads).toHaveLength(0);
 });
 
-test("dirty New cancellation preserves fields and photos, then confirmed reset retains the saved draft", async ({ page }) => {
+test("dirty New cancellation preserves fields and photos, then confirmed reset retains the saved draft", async ({
+  page,
+}) => {
   const mock = await network(page);
   await fillGuest(page);
   await extension(page);
@@ -2626,7 +2643,9 @@ test("dirty New cancellation preserves fields and photos, then confirmed reset r
   await page.locator('[data-client-nav="editor"]').evaluate((node) => {
     location.hash = (node as HTMLAnchorElement).hash;
   });
-  await expect(page.locator('[name="title"]')).toHaveValue("Unsaved local changes");
+  await expect(page.locator('[name="title"]')).toHaveValue(
+    "Unsaved local changes",
+  );
   await expect(page.locator("#composer-photo-queue img")).toHaveCount(2);
   await page.locator('[data-client-nav="listings"]').click();
   page.once("dialog", (dialog) => dialog.accept());
@@ -2639,7 +2658,9 @@ test("dirty New cancellation preserves fields and photos, then confirmed reset r
   expect(mock.writes).toHaveLength(0);
 });
 
-test("explicit price on request clears and hides priced fields and restores session amounts", async ({ page }) => {
+test("explicit price on request clears and hides priced fields and restores session amounts", async ({
+  page,
+}) => {
   const mock = await network(page);
   await fillGuest(page);
   const form = page.locator("#listing-form");
@@ -2654,7 +2675,9 @@ test("explicit price on request clears and hides priced fields and restores sess
     await expect(form.locator(`[name="${name}"]`)).toBeHidden();
   }
   await page.locator("#composer-next").click();
-  await expect(page.locator("[data-publication-review]")).not.toContainText("325000");
+  await expect(page.locator("[data-publication-review]")).not.toContainText(
+    "325000",
+  );
   await page.locator("[data-review-edit]").click();
   await form.locator('[name="price_mode"]').selectOption("fixed");
   await expect(form.locator('[name="price"]')).toHaveValue("325000");

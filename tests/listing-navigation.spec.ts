@@ -43,7 +43,7 @@ test.beforeEach(async ({ page }) => {
         body: renderer.render(
           url.pathname === "/listing/" ? "listing" : "search",
           { requestBase: "", canonical: `${origin}${url.pathname}` },
-          { site: { url: origin, title: "Vastgoed.net", locale: "en" } },
+          { site: { url: origin, title: "Screen Estate", locale: "en" } },
         ),
       });
     }
@@ -95,7 +95,7 @@ for (const width of [1280, 390]) {
     await expect(back).toHaveAttribute("href", "/search/");
     await expect(
       page.getByRole("link", { name: "Report listing" }),
-    ).toHaveCount(1);
+    ).toHaveAttribute("href", "/contact/");
     await back.click();
 
     await expect(page).toHaveURL(`${origin}/search/`);

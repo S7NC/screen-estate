@@ -253,7 +253,7 @@ describe("display currency", () => {
       original: "€100 / month",
     });
     const markup = renderPrice(listing);
-    expect(markup).toContain('class="price-value">US$120 / month</span>');
+    expect(markup).toContain('class="price-value">$120 / month</span>');
     expect(markup).toContain(
       '<small class="price-conversion-note">(estimate; original asking price: €100 / month)</small>',
     );

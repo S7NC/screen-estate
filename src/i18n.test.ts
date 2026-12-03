@@ -96,7 +96,7 @@ describe("catalogues", () => {
         "Newsletter",
         "Newsletter & membership",
         "Membership account",
-        "Email signup requires the live Vastgoed site. No subscription was created in this local preview.",
+        "Email signup requires the live Screen Estate site. No subscription was created in this local preview.",
         "Menu",
         "How it works",
         "My listings",
@@ -207,7 +207,7 @@ describe.runIf(process.env.I18N_BROWSER_TESTS === "1")(
     }, 30000);
 
     beforeEach(async () => {
-      page = await browser.newPage({ locale: "en-GB" });
+      page = await browser.newPage({ locale: "en-US" });
       await page.goto(`${origin}/i18n-test?keep=1#editor`);
     });
     afterEach(async () => {
@@ -710,7 +710,7 @@ describe("translation API without a browser", () => {
     }
     setLanguage("en");
     expect(t("Property search")).toBe("Property search");
-    expect(getLocale()).toBe("en-GB");
+    expect(getLocale()).toBe("en-US");
   });
 
   it("interpolates numbers, zero, empty strings and literal values without recursive replacement", () => {

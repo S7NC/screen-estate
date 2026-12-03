@@ -21,15 +21,15 @@ export function createEmailView(preview: boolean): HTMLElement {
       <p class="eyebrow" data-i18n="Newsletter"></p>
       <h2 id="dashboard-newsletter-title" data-i18n="Newsletter & membership"></h2>
       <p data-i18n="Stay in the loop."></p>
-      <p data-i18n="Property stories, ideas for your next move and what is new at Vastgoed, delivered by email."></p>
-      <p class="notice" data-i18n="Newsletter signup is only available on the live Vastgoed site."></p>
+      <p data-i18n="Property stories, ideas for your next move and what is new at Screen Estate, delivered by email."></p>
+      <p class="notice" data-i18n="Newsletter signup is only available on the live Screen Estate site."></p>
       <form class="newsletter-form" data-dashboard-preview-newsletter>
         <label for="dashboard-newsletter-email" data-i18n="Email address"></label>
         <div class="newsletter-fields">
           <input id="dashboard-newsletter-email" name="email" type="email" required autocomplete="email" aria-describedby="dashboard-newsletter-consent">
           <button class="button newsletter-submit" type="submit" data-i18n="Sign up for the newsletter"></button>
         </div>
-        <p class="newsletter-consent muted" id="dashboard-newsletter-consent" data-i18n="By signing up, you agree to receive emails from Vastgoed. Unsubscribe at any time using the link in each email."></p>
+        <p class="newsletter-consent muted" id="dashboard-newsletter-consent" data-i18n="By signing up, you agree to receive emails from Screen Estate. Unsubscribe at any time using the link in each email."></p>
         <p class="notice" data-preview-newsletter-status role="status" hidden></p>
       </form>
       <div class="newsletter-identity-note muted">
@@ -42,7 +42,7 @@ export function createEmailView(preview: boolean): HTMLElement {
         "[data-preview-newsletter-status]",
       )!;
       status.dataset.i18n =
-        "No signup was sent. Open the live Vastgoed site to subscribe.";
+        "No signup was sent. Open the live Screen Estate site to subscribe.";
       status.textContent = t(status.dataset.i18n);
       status.hidden = false;
     });

@@ -78,13 +78,13 @@
 }
 
 .presskit-specimen-light {
-    background: #f7f7f2;
-    color: #102f28;
+    background: var(--pale);
+    color: var(--navy);
 }
 
 .presskit-specimen-dark {
-    background: #102f28;
-    color: #f7f7f2;
+    background: var(--navy);
+    color: #ffffff;
 }
 
 .presskit-preview {
@@ -115,7 +115,7 @@
 }
 
 .presskit-specimen-dark a:hover {
-    color: #f5b18c;
+    color: #b6ccff;
 }
 
 .presskit-guidance {

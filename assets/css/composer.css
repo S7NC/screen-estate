@@ -30,11 +30,12 @@
     background: var(--client-sage);
 }
 .dashboard-client .composer-progress [aria-current="step"] {
-    border-color: var(--client-forest);
+    border-color: var(--client-primary);
     background: var(--client-sage);
+    color: var(--client-primary);
 }
 .dashboard-client .composer-progress [aria-current="step"] span {
-    background: var(--client-forest);
+    background: var(--client-primary);
     color: var(--client-surface);
 }
 .dashboard-client .composer-progress:has([data-composer-go="0"]) ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -53,6 +54,7 @@
 .dashboard-client .composer-draft-status { margin-top: 16px; color: var(--client-muted); font-size: 12px; }
 .dashboard-client .composer-photo-preparation { margin-block: 24px; padding: 18px; border: 1px solid var(--client-line); border-radius: 8px; }
 .dashboard-client .composer-photo-preparation > summary { cursor: pointer; font-weight: 600; }
+.dashboard-client .composer-progress button:hover { border-color: var(--client-primary); background: var(--client-sage); }
 .dashboard-client .composer-photo-preparation > p { margin-block: 16px; color: var(--client-muted); font-size: 13px; }
 @media (max-width: 600px) {
     .dashboard-client .composer-progress:has([data-composer-go="0"]) ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }

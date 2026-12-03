@@ -229,27 +229,40 @@ async function noOverflow(page: Page) {
   ).toBeLessThanOrEqual(1);
 }
 
-test("Home replaces the promotional copy with a localized live listing count", async ({
+test("Home keeps a stable localized heading and a separate live listing count", async ({
   page,
 }) => {
   const network = await mockPublicNetwork(page);
   network.fixtures.splice(1);
   await page.goto("/?lang=nl");
   await expect(page.locator("[data-loaded-count]")).toHaveCount(1);
-  await expect(page.locator("#home-title")).toHaveText("1 advertentie geladen");
-  await expect(page.locator(".home-intro-description")).toHaveCount(0);
-  await expect(page.locator(".home-intro")).not.toContainText("Een plek voor");
-  await expect(page.locator(".home-intro")).not.toContainText(
-    "Vind je volgende plek, waar dan ook.",
+  await expect(page.locator("#home-title span")).toHaveText("Vind je");
+  await expect(page.locator("#home-title em")).toHaveText("volgende plek.");
+  await expect(page.locator(".home-intro-description")).toBeVisible();
+  await expect(page.locator(".home-intro-note [data-loaded-count]")).toHaveText(
+    "1",
+  );
+  await expect(page.locator("[data-home-listing-label]")).toHaveText(
+    "advertentie geladen",
   );
   await page.locator(".site-footer [data-language-select]").selectOption("fr");
-  await expect(page.locator("#home-title")).toHaveText("1 annonce chargée");
+  await expect(page.locator("#home-title span")).toHaveText("Trouvez votre");
+  await expect(page.locator("#home-title em")).toHaveText(
+    "prochain chez-vous.",
+  );
+  await expect(page.locator("[data-home-listing-label]")).toHaveText(
+    "annonce chargée",
+  );
   await page.locator(".site-footer [data-language-select]").selectOption("de");
-  await expect(page.locator("#home-title")).toHaveText("1 Inserat geladen");
+  await expect(page.locator("#home-title span")).toHaveText("Finden Sie Ihr");
+  await expect(page.locator("#home-title em")).toHaveText("nächstes Zuhause.");
+  await expect(page.locator("[data-home-listing-label]")).toHaveText(
+    "Inserat geladen",
+  );
 });
 
 for (const width of [320, 390, 768, 1280, 1920]) {
-  test(`${width}px Home sections are edge-to-edge and footer links use columns`, async ({
+  test(`${width}px Home hero is inset, publishing is edge-to-edge and footer links use columns`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -259,7 +272,7 @@ for (const width of [320, 390, 768, 1280, 1920]) {
     const viewportWidth = await page.evaluate(
       () => document.documentElement.clientWidth,
     );
-    for (const selector of [".home-intro", ".publish-editorial"]) {
+    for (const selector of [".publish-editorial"]) {
       const box = await page.locator(selector).boundingBox();
       expect(box).not.toBeNull();
       expect(Math.abs(box!.x)).toBeLessThanOrEqual(1);
@@ -271,6 +284,9 @@ for (const width of [320, 390, 768, 1280, 1920]) {
       Math.abs(hero!.y - (header!.y + header!.height)),
     ).toBeLessThanOrEqual(1);
     const results = await page.locator(".search-layout").boundingBox();
+    expect(hero!.x).toBeGreaterThanOrEqual(width <= 600 ? 16 : 32);
+    expect(Math.abs(hero!.x - results!.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(hero!.width - results!.width)).toBeLessThanOrEqual(1);
     expect(results!.x).toBeGreaterThanOrEqual(16);
     expect(results!.width).toBeLessThan(viewportWidth);
     const links = page.getByRole("navigation", { name: "Footer navigation" });
@@ -304,8 +320,8 @@ for (const width of [320, 390, 768, 1280, 1920]) {
   });
 }
 
-for (const width of [1280, 390]) {
-  test(`${width}px homepage hero stacks the three newest active listings and explores the collection`, async ({
+for (const width of [1280, 801, 800, 390]) {
+  test(`${width}px homepage presents the three newest active listings responsively and explores the collection`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -325,19 +341,26 @@ for (const width of [1280, 390]) {
     );
     await expect(page.locator('#site-navigation a[href="/"]')).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "5 listings loaded",
+      /Find your\s*next place\./,
     );
+    await expect(page.locator(".home-intro-description")).toBeVisible();
     await expect(
-      page.locator(".home-intro-description, #home-title em"),
-    ).toHaveCount(0);
+      page.locator(".home-intro-note [data-loaded-count]"),
+    ).toHaveText("5");
+    await expect(page.locator("[data-home-listing-label]")).toHaveText(
+      "listings loaded",
+    );
     const illustration = page.locator("img.home-architecture");
-    await expect(illustration).toBeHidden();
+    await expect(illustration).toBeVisible();
     await expect(illustration).toHaveAttribute(
       "src",
-      "/assets/images/home-architecture.svg",
+      "/assets/images/home-residence.jpg",
+    );
+    await expect(page.locator(".home-art-caption")).toHaveText(
+      "Architectural inspiration. Not a property listing.",
     );
     await expect(page.locator(".home-latest-heading")).toHaveText(
-      "Latest listings",
+      "New to the network",
     );
     const spotlights = page.locator(
       "#home-spotlight ol.home-spotlight-list > li > a.home-spotlight-card",
@@ -352,10 +375,17 @@ for (const width of [1280, 390]) {
       boxes.push(box!);
     }
     for (let index = 1; index < boxes.length; index++) {
-      expect(boxes[index].y).toBeGreaterThan(
-        boxes[index - 1].y + boxes[index - 1].height,
-      );
-      expect(Math.abs(boxes[index].x - boxes[0].x)).toBeLessThanOrEqual(1);
+      if (width > 800) {
+        expect(Math.abs(boxes[index].y - boxes[0].y)).toBeLessThanOrEqual(1);
+        expect(boxes[index].x).toBeGreaterThan(
+          boxes[index - 1].x + boxes[index - 1].width,
+        );
+      } else {
+        expect(boxes[index].y).toBeGreaterThan(
+          boxes[index - 1].y + boxes[index - 1].height,
+        );
+        expect(Math.abs(boxes[index].x - boxes[0].x)).toBeLessThanOrEqual(1);
+      }
       expect(Math.abs(boxes[index].width - boxes[0].width)).toBeLessThanOrEqual(
         1,
       );
@@ -430,9 +460,15 @@ for (const width of [1280, 390]) {
     await expect(
       page.getByRole("link", { name: "Browse all properties", exact: true }),
     ).toHaveAttribute("href", "/search/");
-    await page.locator('.home-explore-link[href="#home-listings"]').click();
-    await expect(page).toHaveURL((url) => url.hash === "#home-listings");
+    await page.locator("#home-listings h2").scrollIntoViewIfNeeded();
     await expect(page.locator("#home-listings h2")).toBeInViewport();
+    await page
+      .getByRole("link", { name: "Browse all properties", exact: true })
+      .click();
+    await expect(page).toHaveURL(`${origin}/search/`);
+    await populated(page);
+    await page.goBack();
+    await populated(page);
     const href = (await spotlight.getAttribute("href"))!;
     await spotlight.click();
     await expect(page).toHaveURL(new URL(href, origin).href);
@@ -457,7 +493,7 @@ test("homepage spotlight stays hidden while loading and ignores unsubmitted sear
   network.release();
   await expect(page.locator("[data-loaded-count]")).toHaveText("5");
   await expect(page.locator("#home-spotlight")).toBeVisible();
-  await expect(page.locator(".home-architecture")).toBeHidden();
+  await expect(page.locator(".home-architecture")).toBeVisible();
   await page.locator('input[name="location"]').fill("No matching town");
   await page.getByRole("radio", { name: "For rent", exact: true }).check();
   await populated(page);
@@ -493,7 +529,7 @@ for (const count of [1, 2]) {
         items.nth(index).locator("a.home-spotlight-card"),
       ).toHaveAttribute("data-listing-id", fixture.id);
     }
-    await expect(page.locator(".home-architecture")).toBeHidden();
+    await expect(page.locator(".home-architecture")).toBeVisible();
   });
 }
 
@@ -866,14 +902,18 @@ test("homepage spotlight stays hidden for an empty network", async ({
     "false",
   );
   await expect(page.locator("[data-loaded-count]")).toHaveText("0");
-  await expect(page.locator("#home-title")).toHaveText("0 listings loaded");
+  await expect(page.locator("#home-title span")).toHaveText("Find your");
+  await expect(page.locator("#home-title em")).toHaveText("next place.");
+  await expect(page.locator("[data-home-listing-label]")).toHaveText(
+    "listings loaded",
+  );
   await expect(page.locator("#home-spotlight")).toBeHidden();
   await expect(page.locator(".home-spotlight-card")).toHaveCount(0);
   await expect(page.locator(".home-architecture")).toBeVisible();
 });
 
-// Keep the first five-column desktop width and mobile; 1280 uses the same layout.
-for (const width of [1201, 390]) {
+// Cover both sides of the desktop and mobile grid breakpoints.
+for (const width of [1201, 1200, 601, 600, 390]) {
   test(`${width}px homepage grid/list presentation stays responsive without a map`, async ({
     page,
   }) => {
@@ -898,7 +938,9 @@ for (const width of [1201, 390]) {
       const columns = await grid.evaluate(
         (node) => getComputedStyle(node).gridTemplateColumns.split(" ").length,
       );
-      expect(columns).toBe(width >= 1201 && view === "grid" ? 5 : 1);
+      expect(columns).toBe(
+        view === "list" || width <= 600 ? 1 : width > 1200 ? 3 : 2,
+      );
       if (width >= 1201 && view === "list") {
         const card = page.locator(".property-card").first();
         const image = (await card.locator(".property-image").boundingBox())!;
@@ -1218,10 +1260,8 @@ test("390px search defaults to filters and opts into map above cards without ove
     "data-view",
     "list",
   );
-  await expect(page.locator(".property-card")).toHaveCount(4);
-  await expect(page.locator(".property-card h3")).not.toContainText([
-    "Courtyard studio",
-  ]);
+  // The initial US area excludes all European fixtures, including unmapped listings.
+  await expect(page.locator(".property-card")).toHaveCount(0);
   await expect(page.locator("#area-filter-status")).toBeVisible();
   await expect(page.locator("#remove-area")).toBeVisible();
   await expect(
@@ -1358,7 +1398,7 @@ test("preview email submission creates no subscription and never sends the email
   const before = network.httpRequests.length;
   await form.getByRole("button", { name: "Join the email list" }).click();
   await expect(form.getByRole("status")).toHaveText(
-    "Email signup requires the live Vastgoed site. No subscription was created in this local preview.",
+    "Email signup requires the live Screen Estate site. No subscription was created in this local preview.",
   );
   expect(
     await page.evaluate(() => Reflect.get(window, "__newsletterSubmits")),

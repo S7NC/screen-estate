@@ -1,27 +1,51 @@
 const nl = {
+  "To report a listing, send its link and your concerns to our Nostr contact.":
+    "Stuur de link en je bezwaren naar ons Nostr-contact om een advertentie te melden.",
+  "A clearer view of home": "Een heldere kijk op wonen",
+  "Find your": "Vind je",
+  "next place.": "volgende plek.",
+  "From your first home to a new horizon. Discover property, connect directly, and make your next move.":
+    "Van je eerste woning tot een nieuwe horizon. Ontdek vastgoed, leg rechtstreeks contact en zet je volgende stap.",
+  "Open to explore. Free to publish.":
+    "Voor iedereen te ontdekken. Gratis publiceren.",
+  "Modern residence with expansive windows, a sunlit terrace, and a swimming pool":
+    "Moderne woning met grote ramen, een zonovergoten terras en een zwembad",
+  "A different perspective.": "Een andere kijk.",
+  "A world of possibilities.": "Een wereld aan mogelijkheden.",
+  "Architectural inspiration. Not a property listing.":
+    "Architecturale inspiratie. Geen vastgoedadvertentie.",
+  "The Screen Estate approach": "De aanpak van Screen Estate",
+  "A wider perspective": "Een ruimere blik",
+  "Explore places near and far.": "Ontdek plekken dichtbij en ver weg.",
+  "A direct connection": "Rechtstreeks contact",
+  "Get to know the publisher.": "Maak kennis met de aanbieder.",
+  "Your next move, your way": "Je volgende stap, op jouw manier",
+  "No account needed to browse.": "Rondkijken kan zonder account.",
+  "Just arrived": "Net binnen",
+  "New to the network": "Nieuw op het netwerk",
   Presskit: "Presskit",
-  "Vastgoed.net / Presskit": "Vastgoed.net / Presskit",
-  "Original artwork and a few words about what we are building. For stories, references, and introductions to Vastgoed.net.":
-    "Origineel beeldmateriaal en een paar woorden over wat we bouwen. Voor verhalen, verwijzingen en kennismakingen met Vastgoed.net.",
+  "Screen Estate / Presskit": "Screen Estate / Presskit",
+  "Original artwork and a few words about what we are building. For stories, references, and introductions to Screen Estate.":
+    "Origineel beeldmateriaal en een paar woorden over wat we bouwen. Voor verhalen, verwijzingen en kennismakingen met Screen Estate.",
   "Download the presskit": "Download de presskit",
   "01 / The artwork": "01 / Het beeldmateriaal",
   "One signature. Two inks.": "Eén signatuur. Twee inktkleuren.",
   "Original vector artwork, ready to scale.":
     "Origineel vectorbeeldmateriaal, schaalbaar naar elk formaat.",
-  "Complete Vastgoed.net wordmark and diamond in dark ink":
-    "Volledig Vastgoed.net-woordmerk met diamant in donkere inkt",
-  "Complete Vastgoed.net wordmark and diamond in light ink":
-    "Volledig Vastgoed.net-woordmerk met diamant in lichte inkt",
+  "Complete Screen Estate wordmark in dark ink":
+    "Volledig Screen Estate-woordmerk in donkere inkt",
+  "Complete Screen Estate wordmark in light ink":
+    "Volledig Screen Estate-woordmerk in lichte inkt",
   "Dark ink / light surface": "Donkere inkt / lichte ondergrond",
   "Light ink / dark surface": "Lichte inkt / donkere ondergrond",
   "Download SVG": "SVG downloaden",
-  "Keep the original proportions and the full wordmark, including the diamond and .net domain. Leave breathing room around the artwork and choose the ink that contrasts with your background. The SVGs contain the artwork; no font files are needed or included.":
-    "Behoud de oorspronkelijke verhoudingen en het volledige woordmerk, inclusief de diamant en het .net-domein. Laat voldoende ruimte rond het beeldmateriaal en kies de inktkleur die contrasteert met je achtergrond. De SVG's bevatten het beeldmateriaal; lettertypebestanden zijn niet nodig en worden niet meegeleverd.",
+  "Keep the original proportions and the full wordmark. Leave breathing room around the artwork and choose the ink that contrasts with your background. The SVGs contain the artwork; no font files are needed or included.":
+    "Behoud de oorspronkelijke verhoudingen en het volledige woordmerk. Laat voldoende ruimte rond het beeldmateriaal en kies de inktkleur die contrasteert met je achtergrond. De SVG's bevatten het beeldmateriaal; lettertypebestanden zijn niet nodig en worden niet meegeleverd.",
   "02 / The mission": "02 / De missie",
   "An open door to property.": "Een open deur naar vastgoed.",
   "Download mission / Markdown": "Missie downloaden / Markdown",
-  "Vastgoed.net exists to make property publishing open, free, and direct.":
-    "Vastgoed.net bestaat om vastgoed publiceren open, gratis en rechtstreeks te maken.",
+  "Screen Estate exists to make property publishing open, free, and direct.":
+    "Screen Estate bestaat om vastgoed publiceren open, gratis en rechtstreeks te maken.",
   "Anyone can publish property listings and search for property for free. People connect directly with the publisher to ask questions, arrange a viewing, and discuss the next steps.":
     "Iedereen kan gratis vastgoedadvertenties plaatsen en vastgoed zoeken. Mensen nemen rechtstreeks contact op met de aanbieder om vragen te stellen, een bezichtiging te regelen en de volgende stappen te bespreken.",
   "Built on Nostr, an open communication protocol, the network uses public, digitally signed listings rather than a closed listing database. Publishers use an independent, key-based identity that can travel across compatible Nostr services. Open listings and portable identity help people participate without tying their presence to a single platform.":
@@ -31,10 +55,10 @@ const nl = {
   "Editorial note.": "Redactionele opmerking.",
   "A signature links a listing to its publishing key. It does not verify the publisher's identity, property ownership, or the accuracy of the listing. Always make your own checks before making a commitment.":
     "Een handtekening koppelt een advertentie aan de publicatiesleutel. Ze verifieert niet de identiteit van de aanbieder, het eigendom van het vastgoed of de juistheid van de advertentie. Doe altijd zelf onderzoek voordat je verplichtingen aangaat.",
-  "Vastgoed.net / Property, without borders.":
-    "Vastgoed.net / Vastgoed, zonder grenzen.",
+  "Screen Estate / Property, without borders.":
+    "Screen Estate / Vastgoed, zonder grenzen.",
   "More about the network": "Meer over het netwerk",
-  "Vastgoed.net - Home": "Vastgoed.net - Startpagina",
+  "Screen Estate - Home": "Screen Estate - Startpagina",
   "(estimate; original asking price: {price})":
     "(schatting; oorspronkelijke vraagprijs: {price})",
   "City or region": "Stad of regio",
@@ -86,13 +110,13 @@ const nl = {
   "01 / Discover": "01 / Ontdek",
   "Search somewhere new": "Zoek een nieuwe plek",
   "City, region or country": "Stad, regio of land",
-  "About Vastgoed": "Over Vastgoed",
+  "About Screen Estate": "Over Screen Estate",
   "Property, without borders.": "Vastgoed, zonder grenzen.",
   Explore: "Ontdek",
   Preferences: "Voorkeuren",
   FAQ: "Veelgestelde vragen",
-  "Vastgoed is an independent real estate network where anyone can publish property listings and search for property for free.":
-    "Vastgoed is een onafhankelijk vastgoednetwerk waar iedereen gratis vastgoedadvertenties kan plaatsen en vastgoed kan zoeken.",
+  "Screen Estate is an independent real estate network where anyone can publish property listings and search for property for free.":
+    "Screen Estate is een onafhankelijk vastgoednetwerk waar iedereen gratis vastgoedadvertenties kan plaatsen en vastgoed kan zoeken.",
   "Connect directly with the publisher of a listing to ask questions, arrange a viewing, or discuss the next steps.":
     "Neem rechtstreeks contact op met de aanbieder van een advertentie om vragen te stellen, een bezichtiging te regelen of de volgende stappen te bespreken.",
   "Listings are public, digitally signed events on Nostr, an open communication protocol. A signature links a listing to its publishing key; it does not verify the publisher's identity, property ownership, or the accuracy of the listing. Always make your own checks before making a commitment.":
@@ -110,9 +134,8 @@ const nl = {
     "Schattingen op basis van externe wisselkoersen van Coinbase. Oorspronkelijke vraagprijzen worden getoond; valuta zonder beschikbare koers blijven ongewijzigd.",
   Contact: "Contact",
   "Let's connect.": "Laten we kennismaken.",
-  "Have a question, an idea, or want to work together? Email us and we will take it from there.":
-    "Heb je een vraag, een idee of wil je samenwerken? Mail ons, dan kijken we samen verder.",
-  "Email Vastgoed": "Mail Vastgoed",
+  "Have a question, an idea, or want to work together? Connect with us on Nostr.":
+    "Heb je een vraag, een idee of wil je samenwerken? Neem contact met ons op via Nostr.",
   "Listing pagination": "Paginering van advertenties",
   "Previous page": "Vorige pagina",
   "Next page": "Volgende pagina",
@@ -143,10 +166,10 @@ const nl = {
   "Nostr publisher": "Nostr-aanbieder",
   "Visit website": "Website bezoeken",
   Newsletter: "Nieuwsbrief",
-  "Property stories, ideas for your next move and what is new at Vastgoed, delivered by email.":
-    "Vastgoedverhalen, ideeën voor je volgende stap en nieuws van Vastgoed, via e-mail.",
-  "By signing up, you agree to receive emails from Vastgoed. Unsubscribe at any time using the link in each email.":
-    "Door je in te schrijven ga je akkoord met e-mails van Vastgoed. Uitschrijven kan altijd via de link in elke e-mail.",
+  "Property stories, ideas for your next move and what is new at Screen Estate, delivered by email.":
+    "Vastgoedverhalen, ideeën voor je volgende stap en nieuws van Screen Estate, via e-mail.",
+  "By signing up, you agree to receive emails from Screen Estate. Unsubscribe at any time using the link in each email.":
+    "Door je in te schrijven ga je akkoord met e-mails van Screen Estate. Uitschrijven kan altijd via de link in elke e-mail.",
   "Zoom in": "Inzoomen",
   "Zoom out": "Uitzoomen",
   "Reset bearing to north": "Kaart naar het noorden richten",
@@ -200,7 +223,7 @@ const nl = {
   Language: "Taal",
   "Current interface language": "Huidige interfacetaal",
   "Skip to content": "Naar de inhoud",
-  "Vastgoed.net home": "Vastgoed.net startpagina",
+  "Screen Estate home": "Screen Estate startpagina",
   "Main navigation": "Hoofdnavigatie",
   "Footer navigation": "Voettekstnavigatie",
   "Property search": "Vastgoed zoeken",
@@ -300,8 +323,8 @@ const nl = {
     "Nog geen passende panden geladen. Zoek ruimer of laad meer uit het netwerk.",
   "Have a place to share? Publish for free":
     "Een pand aan te bieden? Publiceer gratis",
-  "Your property. Your identity. No listing fee from Vastgoed.":
-    "Jouw pand. Jouw identiteit. Geen advertentiekosten bij Vastgoed.",
+  "Your property. Your identity. No listing fee from Screen Estate.":
+    "Jouw pand. Jouw identiteit. Geen advertentiekosten bij Screen Estate.",
   "Get a fresh perspective. Join the email list":
     "Een frisse blik. Schrijf je in voor de nieuwsbrief",
   "Loading…": "Laden…",
@@ -357,7 +380,7 @@ const nl = {
   "Connect an account": "Een account verbinden",
   "Loading account…": "Account laden…",
   "No private key required": "Geen privésleutel nodig",
-  "Vastgoed / Nostr client": "Vastgoed / Nostr-client",
+  "Screen Estate / Nostr client": "Screen Estate / Nostr-client",
   "Refresh from relays": "Vernieuwen vanaf relays",
   "Loading your account from its relays. Editing becomes available when discovery finishes.":
     "Je account wordt van de relays geladen. Bewerken is mogelijk zodra het zoeken klaar is.",
@@ -560,8 +583,8 @@ const nl = {
   "For owners & agents": "Voor eigenaars en makelaars",
   "Your property.": "Jouw pand.",
   "A world of possibility.": "Een wereld aan mogelijkheden.",
-  "From a city apartment to a place beyond the everyday, share your property with an international perspective. It is free to publish on Vastgoed.":
-    "Van een stadsappartement tot een bijzondere plek: deel je pand met een internationaal publiek. Publiceren op Vastgoed is gratis.",
+  "From a city apartment to a place beyond the everyday, share your property with an international perspective. It is free to publish on Screen Estate.":
+    "Van een stadsappartement tot een bijzondere plek: deel je pand met een internationaal publiek. Publiceren op Screen Estate is gratis.",
   "Publish your listing for free": "Publiceer je advertentie gratis",
   "Manage existing listings": "Bestaande advertenties beheren",
   "A compatible Nostr browser extension is required to publish. We never ask for your private key.":
@@ -577,16 +600,16 @@ const nl = {
     "Controleer je advertentie, onderteken deze met je extensie en verstuur deze naar je gekozen relays.",
   "External relay or media hosting fees may apply. Network availability and distribution depend on the services you choose.":
     "Externe relays of mediahosting kunnen kosten aanrekenen. Netwerkbeschikbaarheid en verspreiding hangen af van je gekozen diensten.",
-  "The Vastgoed edit": "De Vastgoed-selectie",
+  "The Screen Estate edit": "De Screen Estate-selectie",
   "Good places. Fresh perspectives.": "Mooie plekken. Frisse perspectieven.",
-  "Property stories, ideas for your next move and what is new at Vastgoed. A fresh perspective, delivered by email.":
-    "Vastgoedverhalen, ideeën voor je volgende stap en nieuws van Vastgoed. Een frisse blik, via e-mail.",
+  "Property stories, ideas for your next move and what is new at Screen Estate. A fresh perspective, delivered by email.":
+    "Vastgoedverhalen, ideeën voor je volgende stap en nieuws van Screen Estate. Een frisse blik, via e-mail.",
   "Email address": "E-mailadres",
   "Join the email list": "Inschrijven voor de nieuwsbrief",
-  "By joining, you agree to receive emails from Vastgoed. Unsubscribe at any time using the link in each email.":
-    "Door je in te schrijven ga je akkoord met e-mails van Vastgoed. Uitschrijven kan altijd via de link in elke e-mail.",
-  "You are signed in. Make the Vastgoed edit your own.":
-    "Je bent ingelogd. Pas de Vastgoed-selectie aan je voorkeuren aan.",
+  "By joining, you agree to receive emails from Screen Estate. Unsubscribe at any time using the link in each email.":
+    "Door je in te schrijven ga je akkoord met e-mails van Screen Estate. Uitschrijven kan altijd via de link in elke e-mail.",
+  "You are signed in. Make the Screen Estate edit your own.":
+    "Je bent ingelogd. Pas de Screen Estate-selectie aan je voorkeuren aan.",
   "Manage email preferences": "E-mailvoorkeuren beheren",
   "Email membership is currently invitation only. Existing members can sign in to manage their preferences.":
     "E-maillidmaatschap is momenteel alleen op uitnodiging. Bestaande leden kunnen inloggen om hun voorkeuren te beheren.",
@@ -608,7 +631,7 @@ const nl = {
   "← All guides": "← Alle gidsen",
   "More perspectives": "Meer perspectieven",
   "Find your next place": "Vind je volgende plek",
-  "The Vastgoed.net journal": "Het Vastgoed.net-magazine",
+  "The Screen Estate journal": "Het Screen Estate-magazine",
   "A broader": "Een breder",
   "perspective.": "perspectief.",
   "Guides and ideas for finding your place in an open property world.":
@@ -648,8 +671,8 @@ const nl = {
     "Inschrijven met e-mail geeft geen toestemming om Nostr-advertenties te bewerken.",
   "Membership is invitation only. Existing members can sign in.":
     "Lidmaatschap is alleen op uitnodiging. Bestaande leden kunnen inloggen.",
-  "Subscribe to the Vastgoed newsletter. Unsubscribe at any time.":
-    "Schrijf je in voor de Vastgoed-nieuwsbrief. Uitschrijven kan altijd.",
+  "Subscribe to the Screen Estate newsletter. Unsubscribe at any time.":
+    "Schrijf je in voor de Screen Estate-nieuwsbrief. Uitschrijven kan altijd.",
   "Listing content is shown in the publisher’s original language.":
     "De advertentie-inhoud wordt getoond in de oorspronkelijke taal van de aanbieder.",
   bed: "slaapkamer",
@@ -684,22 +707,22 @@ const nl = {
   "Sign in": "Inloggen",
   "Your membership is separate from your Nostr identity.":
     "Je lidmaatschap staat los van je Nostr-identiteit.",
-  "Newsletter signup is only available on the live Vastgoed site.":
-    "Inschrijven voor de nieuwsbrief kan alleen op de live Vastgoed-site.",
-  "No signup was sent. Open the live Vastgoed site to subscribe.":
-    "Er is geen inschrijving verstuurd. Open de live Vastgoed-site om je in te schrijven.",
+  "Newsletter signup is only available on the live Screen Estate site.":
+    "Inschrijven voor de nieuwsbrief kan alleen op de live Screen Estate-site.",
+  "No signup was sent. Open the live Screen Estate site to subscribe.":
+    "Er is geen inschrijving verstuurd. Open de live Screen Estate-site om je in te schrijven.",
   "Membership is not enabled on this site.":
     "Lidmaatschap is niet ingeschakeld op deze site.",
-  "Create a free membership to receive the Vastgoed newsletter.":
-    "Schrijf je gratis in om de Vastgoed-nieuwsbrief te ontvangen.",
-  "Email signup is available on the live Vastgoed site.":
-    "Inschrijven met e-mail is beschikbaar op de live Vastgoed-site.",
-  "Newsletter signup requires the live Vastgoed site. No account or subscription was created in this preview.":
-    "Inschrijven voor de nieuwsbrief vereist de live Vastgoed-site. In deze preview is geen account of inschrijving aangemaakt.",
-  "This is a local preview. Email signup requires the live Vastgoed site; no subscription is created here.":
-    "Dit is een lokale preview. Inschrijven vereist de live Vastgoed-site; hier wordt geen inschrijving aangemaakt.",
-  "Email signup requires the live Vastgoed site. No subscription was created in this local preview.":
-    "Inschrijven vereist de live Vastgoed-site. In deze lokale preview is geen inschrijving aangemaakt.",
+  "Create a free membership to receive the Screen Estate newsletter.":
+    "Schrijf je gratis in om de Screen Estate-nieuwsbrief te ontvangen.",
+  "Email signup is available on the live Screen Estate site.":
+    "Inschrijven met e-mail is beschikbaar op de live Screen Estate-site.",
+  "Newsletter signup requires the live Screen Estate site. No account or subscription was created in this preview.":
+    "Inschrijven voor de nieuwsbrief vereist de live Screen Estate-site. In deze preview is geen account of inschrijving aangemaakt.",
+  "This is a local preview. Email signup requires the live Screen Estate site; no subscription is created here.":
+    "Dit is een lokale preview. Inschrijven vereist de live Screen Estate-site; hier wordt geen inschrijving aangemaakt.",
+  "Email signup requires the live Screen Estate site. No subscription was created in this local preview.":
+    "Inschrijven vereist de live Screen Estate-site. In deze lokale preview is geen inschrijving aangemaakt.",
   "Join the email list. An email account cannot sign or manage Nostr listings, and verified email-to-npub pairing is not available in this release.":
     "Schrijf je in voor de nieuwsbrief. Een e-mailaccount kan geen Nostr-advertenties ondertekenen of beheren. Geverifieerde koppeling van e-mail aan npub is in deze versie niet beschikbaar.",
   "Create your free listing": "Maak je gratis advertentie",
@@ -731,8 +754,8 @@ const nl = {
   "An existing listing must keep its original publishing identity.":
     "Een bestaande advertentie moet haar oorspronkelijke publicatie-identiteit behouden.",
   "Back up your publishing key": "Maak een back-up van je publicatiesleutel",
-  "Keep your key private. Vastgoed cannot recover it.":
-    "Houd je sleutel geheim. Vastgoed kan deze niet herstellen.",
+  "Keep your key private. Screen Estate cannot recover it.":
+    "Houd je sleutel geheim. Screen Estate kan deze niet herstellen.",
   "The key stays in memory only. Reloading or disconnecting clears it.":
     "De sleutel blijft alleen in het geheugen. Herladen of de verbinding verbreken wist deze.",
   "To manage listings later, import this backup into a trusted Nostr extension and connect it here.":
@@ -740,8 +763,8 @@ const nl = {
   "Download private key backup": "Back-up van privésleutel downloaden",
   "I saved my private key backup and understand that losing it means losing control of my listings.":
     "Ik heb mijn privésleutelback-up opgeslagen en begrijp dat ik zonder deze de controle over mijn advertenties verlies.",
-  "Switching identities clears the generated private key from memory. Save your backup first. Vastgoed cannot recover it. Continue?":
-    "Van identiteit wisselen wist de gegenereerde privésleutel uit het geheugen. Sla eerst je back-up op. Vastgoed kan deze niet herstellen. Doorgaan?",
+  "Switching identities clears the generated private key from memory. Save your backup first. Screen Estate cannot recover it. Continue?":
+    "Van identiteit wisselen wist de gegenereerde privésleutel uit het geheugen. Sla eerst je back-up op. Screen Estate kan deze niet herstellen. Doorgaan?",
   "Choose a publishing identity before continuing.":
     "Kies een publicatie-identiteit voordat je verdergaat.",
   "The publishing identity does not match the generated key.":
@@ -762,7 +785,7 @@ const nl = {
     "De publicatie-identiteit is gewijzigd. Probeer het opnieuw.",
   "Generated key has been destroyed.": "De gegenereerde sleutel is gewist.",
   "An open property network": "Een open vastgoednetwerk",
-  "How Vastgoed works": "Hoe Vastgoed werkt",
+  "How Screen Estate works": "Hoe Screen Estate werkt",
   "Find your next place. Share your property for free. Keep control of your publishing identity.":
     "Vind je volgende plek. Deel je pand gratis. Behoud de controle over je publicatie-identiteit.",
   "Getting started": "Aan de slag",
@@ -775,8 +798,8 @@ const nl = {
   "Open the composer and add your property details without an email signup. Stage photographs locally while you prepare your listing. Local previews are not published or backed up to the network.":
     "Open de editor en voeg vastgoedgegevens toe zonder inschrijving met e-mail. Selecteer foto's lokaal terwijl je je advertentie voorbereidt. Lokale voorbeelden worden niet gepubliceerd of op het netwerk geback-upt.",
   "Your listing. Your keys.": "Jouw advertentie. Jouw sleutels.",
-  "Choose a compatible Nostr browser extension or generate a new key pair. Generated keys stay in memory only. Download and confirm your plaintext private key backup before public photo uploads or signing. Vastgoed cannot recover a lost key.":
-    "Kies een geschikte Nostr-browserextensie of genereer een nieuw sleutelpaar. Gegenereerde sleutels blijven alleen in het geheugen. Download je privésleutelback-up in leesbare tekst en bevestig dat je deze hebt opgeslagen voordat je foto's openbaar uploadt of ondertekent. Vastgoed kan een verloren sleutel niet herstellen.",
+  "Choose a compatible Nostr browser extension or generate a new key pair. Generated keys stay in memory only. Download and confirm your plaintext private key backup before public photo uploads or signing. Screen Estate cannot recover a lost key.":
+    "Kies een geschikte Nostr-browserextensie of genereer een nieuw sleutelpaar. Gegenereerde sleutels blijven alleen in het geheugen. Download je privésleutelback-up in leesbare tekst en bevestig dat je deze hebt opgeslagen voordat je foto's openbaar uploadt of ondertekent. Screen Estate kan een verloren sleutel niet herstellen.",
   "Built on Nostr": "Gebouwd op Nostr",
   "An open network, not a locked account":
     "Een open netwerk, geen afgesloten account",
@@ -788,17 +811,17 @@ const nl = {
   "No. Publishing uses a Nostr identity, not an email membership. The email list is optional and cannot sign or manage your listings.":
     "Nee. Publiceren gebruikt een Nostr-identiteit, geen e-maillidmaatschap. De nieuwsbrief is optioneel en kan je advertenties niet ondertekenen of beheren.",
   "Who controls my listings?": "Wie beheert mijn advertenties?",
-  "The publishing key is your authority to sign updates. Protect it and keep a secure backup. Vastgoed cannot recover a lost private key, and removing a listing does not guarantee that every relay or third party removes its copies.":
-    "Met je publicatiesleutel kun je wijzigingen ondertekenen. Bescherm deze en bewaar een veilige back-up. Vastgoed kan een verloren privésleutel niet herstellen. Een advertentie verwijderen garandeert niet dat elke relay of derde zijn kopieën verwijdert.",
+  "The publishing key is your authority to sign updates. Protect it and keep a secure backup. Screen Estate cannot recover a lost private key, and removing a listing does not guarantee that every relay or third party removes its copies.":
+    "Met je publicatiesleutel kun je wijzigingen ondertekenen. Bescherm deze en bewaar een veilige back-up. Screen Estate kan een verloren privésleutel niet herstellen. Een advertentie verwijderen garandeert niet dat elke relay of derde zijn kopieën verwijdert.",
   "What happens to my photographs?": "Wat gebeurt er met mijn foto's?",
   "Staging a photograph locally is not the same as uploading it. Published media is public. Review photographs for visible personal information before uploading to your chosen media host.":
     "Een foto lokaal selecteren is niet hetzelfde als uploaden. Gepubliceerde media zijn openbaar. Controleer foto's op zichtbare persoonsgegevens voordat je ze naar je gekozen mediahost uploadt.",
-  "How can I receive the Vastgoed edit?":
-    "Hoe ontvang ik de Vastgoed-selectie?",
-  "Subscribe to the optional email list on the live Vastgoed site. Local preview does not create a subscription. Your membership is separate from your Nostr identity.":
-    "Schrijf je in voor de optionele nieuwsbrief op de live Vastgoed-site. Een lokale preview maakt geen inschrijving aan. Je lidmaatschap staat los van je Nostr-identiteit.",
-  "Subscribe to the optional email list on the live Vastgoed site. Your membership is separate from your Nostr identity.":
-    "Schrijf je in voor de optionele nieuwsbrief op de live Vastgoed-site. Je lidmaatschap staat los van je Nostr-identiteit.",
+  "How can I receive the Screen Estate edit?":
+    "Hoe ontvang ik de Screen Estate-selectie?",
+  "Subscribe to the optional email list on the live Screen Estate site. Local preview does not create a subscription. Your membership is separate from your Nostr identity.":
+    "Schrijf je in voor de optionele nieuwsbrief op de live Screen Estate-site. Een lokale preview maakt geen inschrijving aan. Je lidmaatschap staat los van je Nostr-identiteit.",
+  "Subscribe to the optional email list on the live Screen Estate site. Your membership is separate from your Nostr identity.":
+    "Schrijf je in voor de optionele nieuwsbrief op de live Screen Estate-site. Je lidmaatschap staat los van je Nostr-identiteit.",
   "Guides and ideas": "Gidsen en ideeën",
   "Field notes": "Veldnotities",
   "Read the story": "Lees het verhaal",
@@ -821,23 +844,23 @@ const nl = {
   "Enter your property information without an email signup. Review the address and public contact details. Drafts and previews are local, not published to the network.":
     "Voer je pandgegevens in zonder e-mailregistratie. Controleer het adres en de openbare contactgegevens. Concepten en voorbeelden blijven lokaal en worden niet op het netwerk gepubliceerd.",
   "Back up, then publish": "Maak een back-up en publiceer",
-  "Generate a new key or connect a Nostr signer. For a generated key, download and confirm the recovery file containing 24 recovery words and your nsec before signing your initial public listing. Keep it private: Vastgoed cannot recover it.":
-    "Genereer een nieuwe sleutel of verbind een Nostr-ondertekenaar. Download bij een gegenereerde sleutel het herstelbestand met 24 herstelwoorden en je nsec en bevestig dat je het hebt opgeslagen voordat je je eerste openbare advertentie ondertekent. Houd het geheim: Vastgoed kan het niet herstellen.",
+  "Generate a new key or connect a Nostr signer. For a generated key, download and confirm the recovery file containing 24 recovery words and your nsec before signing your initial public listing. Keep it private: Screen Estate cannot recover it.":
+    "Genereer een nieuwe sleutel of verbind een Nostr-ondertekenaar. Download bij een gegenereerde sleutel het herstelbestand met 24 herstelwoorden en je nsec en bevestig dat je het hebt opgeslagen voordat je je eerste openbare advertentie ondertekent. Houd het geheim: Screen Estate kan het niet herstellen.",
   "Add photos and update": "Voeg foto's toe en werk bij",
   "After the initial listing, upload your photographs to Blossom, then sign an update with the same identity. Uploads are public even if the listing update fails. Local photo previews are not uploads or backups.":
     "Upload na de eerste advertentie je foto's naar Blossom en onderteken daarna een update met dezelfde identiteit. Uploads zijn openbaar, ook als het bijwerken mislukt. Lokale fotovoorbeelden zijn geen uploads of back-ups.",
   "Built on Nostr and Blossom": "Gebouwd op Nostr en Blossom",
-  "Vastgoed infrastructure": "Vastgoed-infrastructuur",
-  "Your keys, our infrastructure. Vastgoed operates the default listing relay and photo host. Your key signs your listings; the relay distributes them and Blossom stores public photographs.":
-    "Jouw sleutels, onze infrastructuur. Vastgoed beheert de standaardrelay voor advertenties en de fotohost. Je sleutel ondertekent je advertenties; de relay verspreidt ze en Blossom bewaart openbare foto's.",
-  "Vastgoed Nostr relay": "Vastgoed Nostr-relay",
+  "Screen Estate infrastructure": "Screen Estate-infrastructuur",
+  "Your keys, our infrastructure. Screen Estate operates the default listing relay and photo host. Your key signs your listings; the relay distributes them and Blossom stores public photographs.":
+    "Jouw sleutels, onze infrastructuur. Screen Estate beheert de standaardrelay voor advertenties en de fotohost. Je sleutel ondertekent je advertenties; de relay verspreidt ze en Blossom bewaart openbare foto's.",
+  "Screen Estate Nostr relay": "Screen Estate Nostr-relay",
   "Public listing discovery and signed publishing.":
     "Openbare advertenties vinden en ondertekend publiceren.",
-  "Vastgoed Blossom photo host": "Vastgoed Blossom-fotohost",
+  "Screen Estate Blossom photo host": "Screen Estate Blossom-fotohost",
   "Public photo uploads with signer authorization.":
     "Openbare foto-uploads met toestemming van de ondertekenaar.",
-  "Listings are read and published only through the Vastgoed relay. Other relays may supply profile metadata, and you can choose another photo host. Keep the same identity to manage your listings. Provider availability, retention and fees depend on their policies; deletion cannot guarantee removal of public copies everywhere.":
-    "Advertenties worden alleen via de Vastgoed-relay gelezen en gepubliceerd. Andere relays kunnen profielmetadata leveren en je kunt een andere fotohost kiezen. Behoud dezelfde identiteit om je advertenties te beheren. Beschikbaarheid, bewaartermijnen en kosten hangen af van het beleid van de aanbieder; verwijderen garandeert niet dat alle openbare kopieën verdwijnen.",
+  "Listings are read and published only through the Screen Estate relay. Other relays may supply profile metadata, and you can choose another photo host. Keep the same identity to manage your listings. Provider availability, retention and fees depend on their policies; deletion cannot guarantee removal of public copies everywhere.":
+    "Advertenties worden alleen via de Screen Estate-relay gelezen en gepubliceerd. Andere relays kunnen profielmetadata leveren en je kunt een andere fotohost kiezen. Behoud dezelfde identiteit om je advertenties te beheren. Beschikbaarheid, bewaartermijnen en kosten hangen af van het beleid van de aanbieder; verwijderen garandeert niet dat alle openbare kopieën verdwijnen.",
   "Photo hosting settings": "Instellingen voor fotohosting",
   "Listing info": "Advertentiegegevens",
   "Sign & publish": "Ondertekenen en publiceren",
@@ -1020,8 +1043,8 @@ const nl = {
   "Hide filters": "Filters verbergen",
   "Your place.": "Jouw plek. ",
   "Out in the world.": "De wereld in.",
-  "A new chapter starts with a little visibility. Share your property on Vastgoed, free of charge.":
-    "Een nieuw hoofdstuk begint met wat zichtbaarheid. Deel je pand gratis op Vastgoed.",
+  "A new chapter starts with a little visibility. Share your property on Screen Estate, free of charge.":
+    "Een nieuw hoofdstuk begint met wat zichtbaarheid. Deel je pand gratis op Screen Estate.",
   "Place your listing": "Plaats je advertentie",
   "Free to list. No signup needed.":
     "Gratis adverteren. Geen e-mailregistratie nodig. Publiceren vereist ondertekening met je Nostr-sleutelpaar; dit staat los van e-maillidmaatschap.",
@@ -1030,8 +1053,8 @@ const nl = {
   "Add details": "Gegevens toevoegen",
   "Choose identity": "Identiteit kiezen",
   Publish: "Publiceren",
-  "Listing on Vastgoed is free. External relay or media hosting fees may apply. Network availability and distribution depend on the services you choose.":
-    "Adverteren op Vastgoed is gratis. Externe relays of mediahosting kunnen kosten aanrekenen. Netwerkbeschikbaarheid en verspreiding hangen af van je gekozen diensten.",
+  "Listing on Screen Estate is free. External relay or media hosting fees may apply. Network availability and distribution depend on the services you choose.":
+    "Adverteren op Screen Estate is gratis. Externe relays of mediahosting kunnen kosten aanrekenen. Netwerkbeschikbaarheid en verspreiding hangen af van je gekozen diensten.",
   "Recent listings from the network. Sale, rent, and listings awaiting classification.":
     "Recente advertenties uit het netwerk. Verkoop, verhuur en advertenties die nog niet zijn ingedeeld.",
   "Explore the latest listings": "Ontdek de nieuwste advertenties",

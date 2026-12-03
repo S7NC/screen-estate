@@ -1,5 +1,5 @@
 {
-  "name": "vastgoed",
+  "name": "screen-estate",
   "version": "0.1.1",
   "private": true,
   "description": "An open real estate network for Ghost, powered by Nostr",
@@ -9,8 +9,9 @@
     "real-estate"
   ],
   "author": {
-    "name": "Vastgoed.net",
-    "email": "hello@vastgoed.net"
+    "name": "Screen Estate",
+    "email": "hello@vastgoed.net",
+    "url": "https://screenestate.com"
   },
   "engines": {
     "ghost": ">=5.130.0",

@@ -251,7 +251,7 @@ async function productionHeader(page: Page, withoutApp = false) {
     )
   )
     .replace("{{@site.url}}", "/")
-    .replace('{{> "brand"}}', "Vastgoed");
+    .replace('{{> "brand"}}', "Screen Estate");
   await page.route("**/contact/", async (route) => {
     const response = await route.fetch();
     let body = (await response.text()).replace(

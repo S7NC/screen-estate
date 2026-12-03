@@ -208,7 +208,7 @@ export function renderListingDetail(
         ${links.preview ? "" : `<p class="publisher-disclaimer">${text("A signed event proves control of a key, not ownership of the property. Verify the property and publisher independently.")}</p>`}
       </aside>
     </div>
-    ${links.preview ? "" : `<footer class="listing-footer-actions"><button type="button" id="copy-link" class="listing-text-button">${text("Copy listing link")}</button><a href="${escape(links.report)}">${text("Report listing")}</a></footer>`}
+    ${links.preview ? "" : `<footer class="listing-footer-actions"><button type="button" id="copy-link" class="listing-text-button">${text("Copy listing link")}</button>${links.report ? `<a href="${escape(links.report)}">${text("Report listing")}</a>` : ""}</footer>`}
     ${
       images.length
         ? `<dialog id="property-gallery-dialog" class="property-gallery-dialog" aria-label="${text("Property photos")}">
