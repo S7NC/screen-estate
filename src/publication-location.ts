@@ -27,11 +27,16 @@ export function mountPublicationLocation(
   warning.id = "publication-location-warning";
   warning.dataset.i18n =
     "Everything entered here is public, including the exact address and confirmed map coordinates. Only enter information you are entitled to publish.";
+  const legalNotice = document.createElement("p");
+  legalNotice.className = "publication-location-warning";
+  legalNotice.dataset.locationLegalNotice = "";
+  legalNotice.dataset.i18n =
+    "Local legal requirements are not covered for this country. Review them independently; publication does not certify compliance.";
   const grid = document.createElement("div");
   grid.className = "form-grid";
   const mapHost = document.createElement("div");
   mapHost.dataset.publicationLocationMap = "";
-  section.append(heading, warning, grid, mapHost);
+  section.append(heading, warning, legalNotice, grid, mapHost);
   const location = form.elements.namedItem("location") as Control | null;
   const anchor = location?.closest("label") ?? form.querySelector(".form-grid");
   if (anchor) anchor.before(section);
@@ -79,6 +84,8 @@ export function mountPublicationLocation(
     form.elements.namedItem(name) as Control | null;
   const country = field("country");
   const jurisdiction = field("jurisdiction");
+  const originalCountry = country?.value;
+  const originalJurisdiction = jurisdiction?.value;
   const choose = (control: Control | null, value: string) => {
     if (!control) return;
     if (
@@ -96,36 +103,43 @@ export function mountPublicationLocation(
       choose(field("location_precision"), "exact");
   };
   let localized = "";
+  let localizedRegion = "";
+  let previousCountry = country?.value;
   const refresh = () => {
     // Draft restoration can arrive after mount. Never replace supplied metadata.
     if (!event) {
-      if (country?.value === "NL" && !jurisdiction?.value)
-        choose(jurisdiction, "NL");
       if (!field("location_precision")?.value) precision();
     }
+    previousCountry = country?.value;
+    legalNotice.hidden = ["NL", "BE"].includes(country?.value ?? "");
+    if (jurisdiction)
+      jurisdiction.required =
+        country?.value === "BE" &&
+        (!event ||
+          country.value !== originalCountry ||
+          jurisdiction.value !== originalJurisdiction);
     for (const [name, label] of labels) {
       if (label.parentElement !== grid) grid.append(label);
       const hidden =
         (name === "jurisdiction" &&
-          country?.value === "NL" &&
-          jurisdiction?.value === "NL") ||
+          ((country?.value === "NL" && jurisdiction?.value === "NL") ||
+            (country?.value !== "BE" && !jurisdiction?.value))) ||
         name === "location_precision" ||
         name === "full_address_public";
       if (label.hidden !== hidden) label.hidden = hidden;
       const span = label.querySelector<HTMLElement>("span[data-i18n]")!;
-      const text = t(captions[name]);
+      const text = `${t(captions[name])}${name === "jurisdiction" && country?.value === "BE" ? ` (${t("Required")})` : ""}`;
       if (span.textContent !== text) span.textContent = text;
     }
     heading.textContent = t(heading.dataset.i18n!);
     warning.textContent = t(warning.dataset.i18n!);
+    legalNotice.textContent = t(legalNotice.dataset.i18n!);
     const language = getLanguage();
     if (localized !== language) {
       localized = language;
       if (country instanceof HTMLSelectElement) {
         const value = country.value;
-        const choices = countryChoices(language).filter(([code]) =>
-          ["NL", "BE"].includes(code),
-        );
+        const choices = countryChoices(language);
         if (value && !choices.some(([code]) => code === value))
           choices.push([value, value]);
         country.replaceChildren(
@@ -137,15 +151,24 @@ export function mountPublicationLocation(
         );
         country.value = value;
       }
+    }
+    const regionKey = JSON.stringify([
+      language,
+      country?.value,
+      jurisdiction?.value,
+    ]);
+    if (localizedRegion !== regionKey) {
+      localizedRegion = regionKey;
       if (jurisdiction instanceof HTMLSelectElement) {
         const value = jurisdiction.value;
-        const choices = [
-          ["", "Choose a region"],
-          ["NL", "Netherlands"],
-          ["BE-VLG", "Flanders"],
-          ["BE-BRU", "Brussels"],
-          ["BE-WAL", "Wallonia"],
-        ];
+        const choices = [["", "Choose a region"]];
+        if (country?.value === "NL") choices.push(["NL", "Netherlands"]);
+        if (country?.value === "BE")
+          choices.push(
+            ["BE-VLG", "Flanders"],
+            ["BE-BRU", "Brussels"],
+            ["BE-WAL", "Wallonia"],
+          );
         if (value && !choices.some(([code]) => code === value))
           choices.push([value, value]);
         jurisdiction.replaceChildren(
@@ -160,38 +183,25 @@ export function mountPublicationLocation(
               code === value,
             );
             option.dataset.userContent = "";
+            // Imported out-of-context regions remain data, not new choices.
+            option.hidden =
+              !!code &&
+              (country?.value === "NL"
+                ? code !== "NL"
+                : country?.value === "BE"
+                  ? !["BE-VLG", "BE-BRU", "BE-WAL"].includes(code)
+                  : true);
             return option;
           }),
         );
         jurisdiction.value = value;
       }
     }
-    if (jurisdiction instanceof HTMLSelectElement)
-      for (const option of jurisdiction.options)
-        option.hidden =
-          option.value !== jurisdiction.value &&
-          !!option.value &&
-          (country?.value === "BE"
-            ? option.value === "NL"
-            : country?.value === "NL"
-              ? option.value !== "NL"
-              : false);
   };
   const change = (change: Event) => {
-    if (change.target === country) {
+    if (change.target === country && country?.value !== previousCountry) {
       if (country?.value === "NL") choose(jurisdiction, "NL");
-      else if (
-        country?.value === "BE" &&
-        !["BE-VLG", "BE-BRU", "BE-WAL"].includes(jurisdiction?.value ?? "")
-      )
-        choose(jurisdiction, "");
-      else if (country?.value !== "BE") choose(jurisdiction, "");
-    } else if (change.target === jurisdiction) {
-      if (jurisdiction?.value === "NL") choose(country, "NL");
-      else if (
-        ["BE-VLG", "BE-BRU", "BE-WAL"].includes(jurisdiction?.value ?? "")
-      )
-        choose(country, "BE");
+      else choose(jurisdiction, "");
     } else if (
       change.target === field("latitude") ||
       change.target === field("longitude")

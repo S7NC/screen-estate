@@ -74,6 +74,17 @@ export function getLanguage(): Language {
   return language;
 }
 export function getLocale(): string {
+  if (typeof window !== "undefined") {
+    for (const preferred of window.navigator?.languages ?? []) {
+      try {
+        const locale = new Intl.Locale(preferred);
+        if (locale.language === language && locale.region)
+          return locale.toString();
+      } catch {
+        /* Ignore malformed browser preferences. */
+      }
+    }
+  }
   return languageCatalog[language].locale;
 }
 

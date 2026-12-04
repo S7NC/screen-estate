@@ -128,11 +128,115 @@ describe.runIf(process.env.PUBLICATION_BROWSER_TESTS === "1")(
       expect(await page.locator('[name="jurisdiction"]').isVisible()).toBe(
         true,
       );
+      expect(
+        await page.locator('[name="jurisdiction"]').getAttribute("required"),
+      ).not.toBeNull();
+      expect(
+        await page
+          .locator('[name="jurisdiction"]')
+          .evaluate((control) =>
+            (control as HTMLSelectElement).checkValidity(),
+          ),
+      ).toBe(false);
       await page.selectOption('[name="jurisdiction"]', "BE-BRU");
       expect((await values()).country).toBe("BE");
       await page.selectOption('[name="country"]', "NL");
       expect((await values()).jurisdiction).toBe("NL");
     });
+    it("does not require missing imported Belgian regions for unrelated edits", async () => {
+      await mount([["vastgoed", "country", "BE"]]);
+      expect(
+        await page.locator('[name="jurisdiction"]').getAttribute("required"),
+      ).toBeNull();
+      expect((await values()).jurisdiction).toBe("");
+      await page.fill('[name="location"]', "Updated publisher location");
+      expect(
+        await page.locator('[name="jurisdiction"]').getAttribute("required"),
+      ).toBeNull();
+      await page.selectOption('[name="country"]', "DE");
+      await page.selectOption('[name="country"]', "BE");
+      expect(
+        await page.locator('[name="jurisdiction"]').getAttribute("required"),
+      ).toBeNull();
+    });
+    it("requires a Belgian region when an imported country is deliberately changed to Belgium", async () => {
+      await mount([["vastgoed", "country", "DE"]]);
+      await page.selectOption('[name="country"]', "BE");
+      expect(
+        await page.locator('[name="jurisdiction"]').getAttribute("required"),
+      ).not.toBeNull();
+    });
+    it("clears regions only on country transitions and never offers NL/BE regions abroad", async () => {
+      await mount();
+      for (const code of ["NL", "BE", "DE", "US", "JP", "BE", "NL"]) {
+        await page.selectOption('[name="country"]', code);
+        expect((await values()).jurisdiction).toBe(code === "NL" ? "NL" : "");
+        expect(await page.locator('[name="jurisdiction"]').isVisible()).toBe(
+          code === "BE",
+        );
+        expect(
+          await page.locator("[data-location-legal-notice]").isVisible(),
+        ).toBe(!["NL", "BE"].includes(code));
+        if (!["NL", "BE"].includes(code))
+          expect(
+            await page
+              .locator('[name="jurisdiction"] option')
+              .evaluateAll((options) =>
+                options.map((option) => (option as HTMLOptionElement).value),
+              ),
+          ).toEqual([""]);
+        if (code === "BE")
+          await page.selectOption('[name="jurisdiction"]', "BE-WAL");
+      }
+    });
+    for (const [country, jurisdiction] of [
+      ["ZZ", "old-region"],
+      ["xx", "BE-BRU"],
+      ["NL", ""],
+      ["DE", "NL"],
+    ]) {
+      it(`preserves imported ${country}/${jurisdiction} across refresh, language and draft changes`, async () => {
+        await mount([
+          ["vastgoed-schema", "0.2.0-draft"],
+          ["vastgoed", "country", country],
+          ["vastgoed", "jurisdiction", jurisdiction],
+        ]);
+        await page.evaluate(async () => {
+          const { setLanguage } = await new Function(
+            "return import('/src/i18n.ts')",
+          )();
+          for (const language of ["fr", "nl", "de", "en"]) {
+            setLanguage(language);
+            Reflect.get(window, "profileApi").refresh();
+            Reflect.get(window, "locationApi").refresh();
+          }
+        });
+        await page.fill('[name="unit"]', "Restored unit");
+        expect(await values()).toMatchObject({ country, jurisdiction });
+        await page.evaluate(() => {
+          const form = document.querySelector("form")!;
+          for (const [name, value] of [
+            ["country", "raw-country"],
+            ["jurisdiction", "raw-region"],
+          ]) {
+            const select = form.elements.namedItem(name) as HTMLSelectElement;
+            select.add(new Option(value, value));
+            select.value = value;
+          }
+          form.dispatchEvent(new Event("change", { bubbles: true }));
+          Reflect.get(window, "locationApi").refresh();
+        });
+        expect(await values()).toMatchObject({
+          country: "raw-country",
+          jurisdiction: "raw-region",
+        });
+        expect(
+          await page.locator("[data-location-legal-notice]").textContent(),
+        ).toBe(
+          "Local legal requirements are not covered for this country. Review them independently; publication does not certify compliance.",
+        );
+      });
+    }
     it("preserves unknown imported country, region, exact address facts and coarse precision", async () => {
       const facts = {
         country: "ZZ",
@@ -244,7 +348,7 @@ describe.runIf(process.env.PUBLICATION_BROWSER_TESTS === "1")(
       });
       expect(await values()).toMatchObject({
         country: "NL",
-        jurisdiction: "NL",
+        jurisdiction: "",
         latitude: "51.123456789",
         longitude: "4.123456789",
         location_precision: "exact",
@@ -259,6 +363,9 @@ describe.runIf(process.env.PUBLICATION_BROWSER_TESTS === "1")(
           "return import('/src/i18n.ts')",
         )();
         const { populateCountrySelect } = await new Function(
+          "return import('/src/countries.ts')",
+        )();
+        const { countryChoices } = await new Function(
           "return import('/src/countries.ts')",
         )();
         const select = document.createElement("select");
@@ -278,6 +385,16 @@ describe.runIf(process.env.PUBLICATION_BROWSER_TESTS === "1")(
             authoring:
               document.querySelector('[name="country"] option[value="NL"]')!
                 .textContent === names.of("NL"),
+            allAuthoringChoices:
+              JSON.stringify(
+                [
+                  ...document.querySelector<HTMLSelectElement>(
+                    '[name="country"]',
+                  )!.options,
+                ]
+                  .slice(1)
+                  .map((option) => [option.value, option.textContent]),
+              ) === JSON.stringify(countryChoices(language)),
             protected: [...select.options].every((option) =>
               option.hasAttribute("data-user-content"),
             ),
@@ -291,6 +408,7 @@ describe.runIf(process.env.PUBLICATION_BROWSER_TESTS === "1")(
           count: 251,
           nl: true,
           authoring: true,
+          allAuthoringChoices: true,
           protected: true,
         })),
       );

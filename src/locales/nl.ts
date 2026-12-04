@@ -1091,8 +1091,10 @@ const nl = {
     "Openbare lengtegraad (graden WGS84, -180..180)",
   "Basis of standard price": "Grondslag van de standaardprijs",
   "Price presentation": "Prijsweergave",
-  "Publication profile 0.2.0-draft (catalogue 2026-12-01). Regional legal-guidance checks require manual review; legal compliance is not certified. Project/portfolio authoring is unavailable without a scoped component editor. Category/transaction switches retain hidden values locally; review terms and recurrence before publishing. Public documents may expose personal information.":
-    "Publicatieprofiel 0.2.0-draft (catalogus 2026-12-01). Controles op regionale juridische richtlijnen vereisen handmatige beoordeling; wettelijke naleving wordt niet gecertificeerd. Projecten en portefeuilles kunnen niet worden opgesteld zonder een editor voor afzonderlijke onderdelen. Bij het wisselen van categorie of transactie blijven verborgen waarden lokaal bewaard; controleer voorwaarden en herhaling vóór publicatie. Openbare documenten kunnen persoonsgegevens blootleggen.",
+  "Local legal requirements are not covered for this country. Review them independently; publication does not certify compliance.":
+    "De lokale wettelijke vereisten voor dit land worden niet behandeld. Controleer deze zelf; publicatie bevestigt niet dat aan deze vereisten is voldaan.",
+  "Fields are based on the 2026-12-01 catalogue. New listings outside the Netherlands and Belgium use general property facts without a regional profile declaration. Legal compliance is not certified. Project/portfolio authoring is unavailable without a scoped component editor. Category/transaction switches retain hidden values locally; review terms and recurrence before publishing. Public documents may expose personal information.":
+    "De velden zijn gebaseerd op de catalogus van 2026-12-01. Nieuwe advertenties buiten Nederland en België gebruiken algemene vastgoedgegevens zonder verklaring van een regionaal publicatieprofiel. Wettelijke naleving wordt niet gecertificeerd. Projecten en portefeuilles kunnen niet worden opgesteld zonder een editor voor afzonderlijke onderdelen. Bij het wisselen van categorie of transactie blijven verborgen waarden lokaal bewaard; controleer voorwaarden en herhaling vóór publicatie. Openbare documenten kunnen persoonsgegevens blootleggen.",
   "Step 1 of 4: Choose sale or rent, a category, and a property type.":
     "Stap 1 van 4: Kies verkoop of verhuur, een categorie en een vastgoedtype.",
   "Step 2 of 4: Add the details relevant to your property.":

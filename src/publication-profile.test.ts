@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { finalizeEvent, generateSecretKey, type Event } from "nostr-tools";
 import { buildListingTags, parseListing, type ListingInput } from "./model";
+import { presentedPublicationFields } from "./publication-presentation";
 import {
   applicablePublicationFields,
   buildPublicationTags,
@@ -237,6 +238,112 @@ describe("pinned publication registry", () => {
 });
 
 describe("profile requirements and exact encodings", () => {
+  it("does not preselect a currency for new roots", () => {
+    expect(publicationFormValues(null).currency).toBe("");
+  });
+  it.each(["DE", "FR", "US", "JP", "AU"])(
+    "authors and reopens schema-free international roots in %s",
+    (country) => {
+      const tags = encode({ country, jurisdiction: "", currency: "USD" });
+      expect(tags).toContainEqual(["vastgoed", "country", country]);
+      expect(tags.some((tag) => tag[0] === "vastgoed-schema")).toBe(false);
+      expect(
+        tags.some((tag) => tag[0] === "vastgoed" && tag[1] === "jurisdiction"),
+      ).toBe(false);
+      const original = eventWith(tags);
+      expect(publicationFormValues(original)).toMatchObject({
+        country,
+        jurisdiction: "",
+      });
+      expect(edit(original, { description: "Updated content" })).toEqual(tags);
+      expect(edit(original, { has_building: "false" })).toContainEqual([
+        "vastgoed",
+        "has_building",
+        "false",
+      ]);
+      expect(
+        edit(original, { country: country === "DE" ? "FR" : "DE" }),
+      ).not.toContainEqual(["vastgoed-schema", "0.2.0-draft"]);
+    },
+  );
+  it.each(["de", "De", " DE", "DE ", "ZZ", "UK", "EU", "USA", "12"])(
+    "rejects newly authored or changed non-ISO country %s",
+    (country) => {
+      expect(() => encode({ country, jurisdiction: "" })).toThrow(
+        "Country must be",
+      );
+      expect(() =>
+        edit(eventWith(encode({ country: "DE", jurisdiction: "" })), {
+          country,
+        }),
+      ).toThrow("Country must be");
+      expect(() =>
+        edit(
+          eventWith([
+            ["d", "stable"],
+            ["country", "DE"],
+          ]),
+          { country },
+        ),
+      ).toThrow("Country must be");
+    },
+  );
+  it.each([
+    ["NL", ""],
+    ["BE", ""],
+    ["NL", "BE-VLG"],
+    ["BE", "NL"],
+    ["DE", "NL"],
+    ["FR", "BE-BRU"],
+    ["US", "BE-WAL"],
+    ["AU", "BE-VLG"],
+    ["JP", "JP-13"],
+  ])("rejects country/region mismatch %s/%s", (country, jurisdiction) => {
+    expect(() => encode({ country, jurisdiction })).toThrow();
+  });
+  it.each(["BE-VLG", "BE-BRU", "BE-WAL"])(
+    "keeps Belgian profile support for %s",
+    (jurisdiction) => {
+      expect(encode({ country: "BE", jurisdiction })).toContainEqual([
+        "vastgoed-schema",
+        "0.2.0-draft",
+      ]);
+    },
+  );
+  it("does not exempt international roots from other completeness, pricing, or scope checks", () => {
+    const international = { country: "DE", jurisdiction: "" };
+    for (const field of [
+      "country",
+      "category",
+      "transaction",
+      "has_building",
+      "publicationLanguage",
+    ])
+      expect(() => encode({ ...international, [field]: "" })).toThrow();
+    expect(() =>
+      encode({ ...international, offered_scope: "portfolio" }),
+    ).toThrow("scoped components");
+    expect(() =>
+      encode({ ...international, price: "", price_mode: "" }),
+    ).toThrow("Supply a total price");
+    expect(() => encode({ ...international, currency: "" })).toThrow(
+      "Currency",
+    );
+  });
+  it("excludes regional facts only for explicitly international applicability", () => {
+    const regional = PUBLICATION_FIELDS.filter((field) => field.jurisdictions);
+    expect(regional.length).toBeGreaterThan(0);
+    for (const country of ["DE", "FR", "US", "JP", "AU"]) {
+      const applicable = keys({ country, jurisdiction: "" });
+      for (const field of regional) expect(applicable).not.toContain(field.key);
+      expect(
+        encode({ country, jurisdiction: "", wws_points: "100" }),
+      ).not.toContainEqual(["vastgoed", "wws_points", "100"]);
+    }
+    expect(keys({ country: "", jurisdiction: "" })).toContain("wws_points");
+    expect(keys({ country: "NL", jurisdiction: "" })).toContain("wws_points");
+    expect(keys({ country: "ZZ", jurisdiction: "" })).toContain("wws_points");
+  });
   it.each([
     "category",
     "transaction",
@@ -404,6 +511,82 @@ describe("profile requirements and exact encodings", () => {
 });
 
 describe("lossless historical and forward-compatible editing", () => {
+  it("preserves imported unknown countries, jurisdictions and regional facts on unrelated edits", () => {
+    for (const country of ["DE", "ZZ", "de"]) {
+      const tags = [
+        ...encode({ country: "DE", jurisdiction: "" }).filter(
+          (tag) => !(tag[0] === "vastgoed" && tag[1] === "country"),
+        ),
+        ["vastgoed", "country", country],
+        ["vastgoed", "jurisdiction", "future-region"],
+        ["vastgoed", "wws_points", "unknown-import"],
+        ["vastgoed", "future_fact", "future-value"],
+      ];
+      expect(edit(eventWith(tags), { description: "Changed" })).toEqual(tags);
+      expect(() =>
+        edit(eventWith(tags), { jurisdiction: "another-region" }),
+      ).toThrow("unsupported value");
+    }
+  });
+  it("retains imported regional facts in schema-free international roots", () => {
+    const tags = [
+      ...encode({ country: "DE", jurisdiction: "" }),
+      ["vastgoed", "wws_points", "100"],
+    ];
+    expect(edit(eventWith(tags), { description: "Changed" })).toEqual(tags);
+    expect(edit(eventWith(tags), { country: "FR" })).toContainEqual([
+      "vastgoed",
+      "wws_points",
+      "100",
+    ]);
+  });
+  it("preserves imported DE/NL regional tags without exposing or adding Dutch facts", () => {
+    const tags = [
+      ...encode({
+        country: "DE",
+        jurisdiction: "",
+        transaction: "rent",
+        frequency: "month",
+      }),
+      ["vastgoed", "jurisdiction", "NL"],
+      ["vastgoed", "wws_points", "100"],
+    ];
+    const original = eventWith(tags);
+    const values = publicationFormValues(original);
+    expect(edit(original, { description: "Changed" })).toEqual(tags);
+    expect(edit(original, { wws_calculated_on: "2026-12-01" })).toEqual(tags);
+    expect(keys(values)).not.toContain("wws_points");
+    expect(keys(values)).not.toContain("wws_calculated_on");
+    expect(
+      presentedPublicationFields(values).some((field) => field.jurisdictions),
+    ).toBe(false);
+    expect(
+      presentedPublicationFields({ ...values, country: "NL" }).map(
+        (field) => field.key,
+      ),
+    ).toContain("wws_calculated_on");
+  });
+  it("cannot evade a current profile's required jurisdiction by switching country", () => {
+    const original = eventWith(encode());
+    expect(() => edit(original, { country: "DE", jurisdiction: "" })).toThrow(
+      "jurisdiction requires an explicit answer",
+    );
+    expect(() => edit(original, { country: "DE" })).toThrow("must agree");
+    const tags = [
+      ...encode({ country: "DE", jurisdiction: "" }),
+      ["vastgoed-schema", "0.2.0-draft"],
+    ];
+    expect(() => edit(eventWith(tags), { description: "Changed" })).toThrow(
+      "jurisdiction requires an explicit answer",
+    );
+    const future = tags.map((tag) =>
+      tag[0] === "vastgoed-schema" ? [tag[0], "future"] : tag,
+    );
+    expect(edit(eventWith(future), { description: "Changed" })).toEqual(future);
+    expect(() => edit(eventWith(future), { country: "FR" })).toThrow(
+      "unsupported",
+    );
+  });
   it.each([{ extension: [] }, { extension: [["vastgoed_schema", "0.1"]] }])(
     "edits an ordinary historical listing without inventing transaction or missing metadata $extension",
     ({ extension }) => {

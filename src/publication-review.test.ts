@@ -18,6 +18,77 @@ const render = (overrides: Partial<PublicationReviewOptions> = {}) =>
   reviewMarkup({ ...options, ...overrides });
 
 describe("public publication review", () => {
+  const notice =
+    "Local legal requirements are not covered for this country. Review them independently; publication does not certify compliance.";
+  it.each(["DE", "FR", "US", "JP", "AU", "ZZ", "nl", ""])(
+    "warns about uncovered encoded country %s, including pending snapshots",
+    (country) => {
+      for (const pending of [false, true])
+        expect(
+          render({ pending, tags: [["vastgoed", "country", country]] }),
+        ).toContain(notice);
+    },
+  );
+  it.each([
+    [],
+    [["vastgoed", "country", "NL"]],
+    [["vastgoed", "jurisdiction", "NL"]],
+    [
+      ["vastgoed", "country", "BE"],
+      ["vastgoed", "jurisdiction", "NL"],
+    ],
+    [
+      ["vastgoed", "country", "NL"],
+      ["vastgoed", "jurisdiction", "future"],
+    ],
+    [
+      ["vastgoed", "country", "DE"],
+      ["vastgoed", "jurisdiction", "NL"],
+    ],
+    [
+      ["vastgoed", "country", "NL"],
+      ["vastgoed", "jurisdiction", "NL"],
+      ["country", "BE"],
+    ],
+    [
+      ["vastgoed", "country", "NL"],
+      ["vastgoed", "jurisdiction", "NL"],
+      ["vastgoed", "jurisdiction", "BE-VLG"],
+    ],
+    [
+      ["vastgoed", "country", ""],
+      ["country", "NL"],
+      ["vastgoed", "jurisdiction", "NL"],
+    ],
+  ])(
+    "warns about absent, unknown or inconsistent encoded coverage %j",
+    (...tags) => {
+      expect(render({ tags: tags as string[][] })).toContain(notice);
+    },
+  );
+  it.each([
+    ["NL", "NL"],
+    ["BE", "BE-VLG"],
+    ["BE", "BE-BRU"],
+    ["BE", "BE-WAL"],
+  ])("recognizes encoded regional coverage %s/%s", (country, jurisdiction) => {
+    expect(
+      render({
+        tags: [
+          ["vastgoed", "country", country],
+          ["vastgoed", "jurisdiction", jurisdiction],
+        ],
+      }),
+    ).not.toContain(notice);
+    expect(
+      render({
+        tags: [
+          ["country", country],
+          ["jurisdiction", jurisdiction],
+        ],
+      }),
+    ).not.toContain(notice);
+  });
   it("renders an accessible region, native details, and a non-submitting edit hook", () => {
     const markup = render();
     expect(markup).toContain('aria-labelledby="publication-review-title"');

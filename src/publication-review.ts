@@ -102,6 +102,31 @@ export function reviewMarkup(options: PublicationReviewOptions): string {
   ).length;
   const selectedPhotos =
     Number.isSafeInteger(photoCount) && photoCount > 0 ? photoCount : 0;
+  // Coverage is determined from the encoded snapshot, including conflicting imports.
+  const countries = tags
+    .filter(
+      (entry) =>
+        entry[0] === "country" ||
+        (entry[0] === "vastgoed" && entry[1] === "country"),
+    )
+    .map((entry) => (entry[0] === "vastgoed" ? entry[2] : entry[1]));
+  const jurisdictions = tags
+    .filter(
+      (entry) =>
+        entry[0] === "jurisdiction" ||
+        (entry[0] === "vastgoed" && entry[1] === "jurisdiction"),
+    )
+    .map((entry) => (entry[0] === "vastgoed" ? entry[2] : entry[1]));
+  const country = countries[0];
+  const jurisdiction = jurisdictions[0];
+  const covered =
+    countries.length > 0 &&
+    jurisdictions.length > 0 &&
+    countries.every((value) => value === country) &&
+    jurisdictions.every((value) => value === jurisdiction) &&
+    ((country === "NL" && jurisdiction === "NL") ||
+      (country === "BE" &&
+        ["BE-VLG", "BE-BRU", "BE-WAL"].includes(jurisdiction)));
 
   return `<section class="publication-review" aria-labelledby="publication-review-title">
     <header><h3 id="publication-review-title">${text(initial ? "Review public listing" : "Review public update")}</h3><button type="button" data-review-edit>${text("Edit details")}</button></header>
@@ -115,6 +140,7 @@ export function reviewMarkup(options: PublicationReviewOptions): string {
       <div><dt>${text("Selected local photos (not yet included)")}</dt><dd data-user-content>${count(selectedPhotos)}</dd></div>
     </dl>
     <p class="publication-review-warning">${text("Your address and confirmed map location will be public.")}</p>
+    ${covered ? "" : `<p class="publication-review-warning" data-publication-coverage-notice>${text("Local legal requirements are not covered for this country. Review them independently; publication does not certify compliance.")}</p>`}
     <p class="publication-review-note">${text("Publishing makes the listing public immediately. Selected photos are added after publication is acknowledged.")}</p>
     <details><summary>${text("Public description and additional facts")}</summary>
       ${tag("summary") === undefined ? "" : `<h4>${text("Summary")}</h4><p class="publication-review-literal" data-user-content>${escape(tag("summary")!)}</p>`}

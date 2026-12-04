@@ -843,6 +843,51 @@ test("stored Dutch preference overrides a German navigator without a query", asy
   noDelivery(mock);
 });
 
+test("regional prices follow language switches while signed author content stays literal", async ({
+  page,
+}) => {
+  const mock = await network(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "languages", {
+      get: () => ["en-GB", "fr-CA", "de-AT"],
+    });
+    localStorage.setItem("vastgoed-language", "nl");
+  });
+  await page.goto("/?lang=en");
+  await loaded(page);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  for (const [language, locale] of [
+    ["en", "en-GB"],
+    ["fr", "fr-CA"],
+    ["de", "de-AT"],
+    ["nl", "nl-NL"],
+    ["en", "en-GB"],
+  ] as const) {
+    await selectLanguage(page, language);
+    const expected = new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: "EUR",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 8,
+    }).format(425000.5);
+    await expect(page.locator(".property-card .price").first()).toHaveText(
+      expected,
+    );
+    await expect(page.locator(".property-card h3")).toHaveText([
+      unsafeTitle,
+      "House",
+    ]);
+    await page.locator(".property-card a.property-image").first().click();
+    await expect(page.locator(".listing-detail h1")).toHaveText(unsafeTitle);
+    await expect(page.locator(".listing-detail h1 img")).toHaveCount(0);
+    await expect(page.locator(".description-text")).toHaveText("Profile");
+    await expect(page.locator(".listing-price > p")).toHaveText(expected);
+    await page.locator(".listing-back").click();
+    await loaded(page);
+  }
+  noDelivery(mock);
+});
+
 test("public prices localize while signed author content stays literal and escaped", async ({
   page,
 }) => {

@@ -6,6 +6,7 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from "vitest";
 import { readFileSync } from "node:fs";
 import type { Browser, Page } from "@playwright/test";
@@ -25,7 +26,10 @@ import {
   type Language,
 } from "./i18n";
 
-afterEach(() => setLanguage("en"));
+afterEach(() => {
+  vi.unstubAllGlobals();
+  setLanguage("en");
+});
 
 describe("language resolution", () => {
   it("keeps metadata separate from translation support, including RTL languages", () => {
@@ -75,6 +79,61 @@ describe("language resolution", () => {
     expect(resolveLanguage("", "en", ["fr-BE"])).toBe("en");
     expect(resolveLanguage("", null, ["es", "de-BE", "nl"])).toBe("de");
     expect(resolveLanguage("?language=fr", "FR", ["nld", "french"])).toBe("en");
+  });
+});
+
+describe("regional formatting", () => {
+  it.each([
+    ["en", "EN-gb", "en-GB"],
+    ["en", "en-AU", "en-AU"],
+    ["fr", "fr-CA", "fr-CA"],
+    ["de", "de-AT", "de-AT"],
+    ["nl", "nl-BE", "nl-BE"],
+  ] as const)(
+    "keeps %s translations with canonical browser locale %s",
+    (code, preferred, expected) => {
+      setLanguage(code);
+      vi.stubGlobal("window", {
+        navigator: { languages: ["es-ES", preferred] },
+      });
+      expect(getLanguage()).toBe(code);
+      expect(getLocale()).toBe(expected);
+    },
+  );
+
+  it("ignores malformed, bare and unrelated locales without consulting navigator.language", () => {
+    vi.stubGlobal("window", {
+      navigator: {
+        languages: ["en_US", "en", "fr-CA", "de-AT"],
+        language: "en-AU",
+      },
+    });
+    expect(getLocale()).toBe("en-US");
+    setLanguage("nl");
+    expect(getLocale()).toBe("nl-NL");
+    setLanguage("fr");
+    expect(getLocale()).toBe("fr-CA");
+    setLanguage("de");
+    expect(getLocale()).toBe("de-AT");
+  });
+
+  it("uses the first matching regional preference and preserves Unicode formatting extensions", () => {
+    vi.stubGlobal("window", {
+      navigator: { languages: ["en", "en-AU-u-hc-h23", "en-GB"] },
+    });
+    expect(getLocale()).toBe("en-AU-u-hc-h23");
+  });
+
+  it("keeps English fallback for unsupported dictionaries and regional catalog defaults without a match", () => {
+    vi.stubGlobal("window", { navigator: { languages: ["es-ES", "yi-IL"] } });
+    expect(resolveLanguage("?lang=es", "yi", window.navigator.languages)).toBe(
+      "en",
+    );
+    expect(getLocale()).toBe("en-US");
+    for (const code of ["en", "nl", "fr", "de"] as const) {
+      setLanguage(code);
+      expect(getLocale()).toBe(languageCatalog[code].locale);
+    }
   });
 });
 
@@ -217,6 +276,104 @@ describe.runIf(process.env.I18N_BROWSER_TESTS === "1")(
       await browser?.close();
       await server?.close();
     });
+
+    it.each([
+      ["en", "en-GB"],
+      ["en", "en-AU"],
+      ["fr", "fr-CA"],
+      ["de", "de-AT"],
+    ])(
+      "honours query %s while formatting with browser region %s across switches",
+      async (code, regional) => {
+        await page.goto(`${origin}/i18n-test?lang=${code}`);
+        const result = await page.evaluate(
+          async ({ code, regional }) => {
+            Object.defineProperty(navigator, "languages", {
+              value: [regional, "nl-BE", "fr-CA", "de-AT"],
+            });
+            localStorage.setItem(
+              "vastgoed-language",
+              code === "fr" ? "de" : "fr",
+            );
+            document.body.innerHTML =
+              '<p data-i18n="Language">Language</p><div data-user-content>House 1,234.50 12/31/2026</div>';
+            const m = await new Function("return import('/src/i18n.ts')")();
+            m.initI18n();
+            const initial = {
+              language: m.getLanguage(),
+              locale: m.getLocale(),
+            };
+            const events: unknown[] = [];
+            window.addEventListener("vastgoed:languagechange", (event) => {
+              events.push((event as CustomEvent).detail);
+            });
+            const snapshots = (
+              ["nl", "en", "fr", "de", code] as Language[]
+            ).map((language) => {
+              m.setLanguage(language);
+              const locale = m.getLocale();
+              return {
+                language,
+                locale,
+                number: new Intl.NumberFormat(locale).format(12345.5),
+                date: new Intl.DateTimeFormat(locale, {
+                  timeZone: "UTC",
+                }).format(new Date("2026-12-31T12:00:00Z")),
+                literal: document.querySelector("[data-user-content]")!
+                  .textContent,
+                label: document.querySelector("p")!.textContent,
+              };
+            });
+            return {
+              initial,
+              snapshots,
+              events,
+              stored: localStorage.getItem("vastgoed-language"),
+            };
+          },
+          { code, regional },
+        );
+        expect(result.initial).toEqual({ language: code, locale: regional });
+        expect(result.stored).toBe(code);
+        for (const snapshot of result.snapshots) {
+          const locale =
+            snapshot.language === code
+              ? regional
+              : { en: "en-US", nl: "nl-BE", fr: "fr-CA", de: "de-AT" }[
+                  snapshot.language
+                ];
+          expect(snapshot.locale).toBe(locale);
+          expect(snapshot.number).toBe(
+            new Intl.NumberFormat(locale).format(12345.5),
+          );
+          expect(snapshot.date).toBe(
+            new Intl.DateTimeFormat(locale, { timeZone: "UTC" }).format(
+              new Date("2026-12-31T12:00:00Z"),
+            ),
+          );
+          expect(snapshot.literal).toBe("House 1,234.50 12/31/2026");
+          expect(snapshot.label).toBe(
+            { en: "Language", nl: "Taal", fr: "Langue", de: "Sprache" }[
+              snapshot.language
+            ],
+          );
+        }
+        expect(result.events).toContainEqual({
+          language: "nl",
+          locale: "nl-BE",
+        });
+        if (code === "en")
+          expect(result.snapshots[1].date).not.toBe(
+            new Intl.DateTimeFormat("en-US", { timeZone: "UTC" }).format(
+              new Date("2026-12-31T12:00:00Z"),
+            ),
+          );
+        if (code === "de")
+          expect(result.snapshots[3].number).not.toBe(
+            new Intl.NumberFormat("de-DE").format(12345.5),
+          );
+      },
+    );
 
     it("mounts native selects only for translated locales and synchronizes them with sidebar flags", async () => {
       await page.setContent(

@@ -11,6 +11,7 @@ let lastRequest = 0;
 export async function findLocations(
   address: string,
   country = "",
+  language = "en",
 ): Promise<LocationMatch[]> {
   const query = address.trim();
   if (query.length < 3)
@@ -18,7 +19,13 @@ export async function findLocations(
   const code = /^[a-z]{2}$/i.test(country.trim())
     ? country.trim().toLowerCase()
     : "";
-  const key = `${query.toLowerCase()}:${code}`;
+  let locale = "en";
+  try {
+    locale = Intl.getCanonicalLocales(language)[0] ?? "en";
+  } catch {
+    // Keep an invalid preference out of the service request and cache key.
+  }
+  const key = JSON.stringify([query.toLowerCase(), code, locale]);
   if (cache.has(key)) return cache.get(key)!;
   const time = Date.now();
   if (time - lastRequest < 1100)
@@ -30,6 +37,7 @@ export async function findLocations(
     format: "jsonv2",
     addressdetails: "1",
     limit: "5",
+    "accept-language": locale,
     ...(code ? { countrycodes: code } : {}),
   }).toString();
   const response = await fetch(url, {

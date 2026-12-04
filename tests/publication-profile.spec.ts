@@ -331,6 +331,24 @@ for (const { category, transaction } of BROWSER_PRESETS) {
   });
 }
 
+test("new priced listings never infer a currency from country or pricing mode", async ({
+  page,
+}) => {
+  const published = await network(page);
+  await page.goto("/dashboard/#editor");
+  await chooseContext(page, "residential", "sale");
+  await expect(control(page, "currency")).toHaveValue("");
+  for (const country of ["NL", "BE", "US", "JP"]) {
+    await control(page, "country").selectOption(country);
+    await control(page, "price_mode").selectOption("fixed");
+    await expect(control(page, "currency")).toHaveValue("");
+    await control(page, "price_mode").selectOption("on-request");
+    await expect(control(page, "currency")).toHaveValue("");
+    await expect(control(page, "currency")).not.toHaveAttribute("required", "");
+  }
+  expect(published.size).toBe(0);
+});
+
 test("public review shows exact location, derived pricing and selected publication details before identity", async ({
   page,
 }) => {

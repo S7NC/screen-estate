@@ -1,4 +1,5 @@
 import pinned from "./publication-registry.json";
+import { COUNTRY_CODES } from "./countries";
 
 export type Condition = {
   field: string;
@@ -33,6 +34,9 @@ export const controlName = (key: string) => aliases[key] ?? key;
 export const valueOf = (values: Record<string, string>, key: string) =>
   values[controlName(key)] ?? "";
 
+export const isInternationalPublicationCountry = (country: string) =>
+  COUNTRY_CODES.includes(country) && !["NL", "BE"].includes(country);
+
 export function applicablePublicationFields(
   values: Record<string, string>,
 ): PublicationField[] {
@@ -51,8 +55,9 @@ export function applicablePublicationFields(
       return false;
     if (
       field.jurisdictions &&
-      values.jurisdiction &&
-      !field.jurisdictions.includes(values.jurisdiction)
+      (isInternationalPublicationCountry(values.country) ||
+        (values.jurisdiction &&
+          !field.jurisdictions.includes(values.jurisdiction)))
     )
       return false;
     const condition = field.appliesWhen;

@@ -87,6 +87,17 @@
   color: var(--muted, #607087);
   font-size: 16px;
 }
+.listing-address-components {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.listing-address-components > div { min-width: 0; max-width: 100%; }
+.listing-address-components dt { font-size: 11px; font-weight: 600; }
+.listing-address-components dd { margin: 3px 0 0; color: var(--ink); overflow-wrap: anywhere; }
 .listing-detail .listing-summary {
   max-width: 720px;
   margin: 13px 0 0;

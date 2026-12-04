@@ -2,22 +2,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("property address lookup", () => {
   beforeEach(() => vi.resetModules());
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
   it("looks up only on request, restricts country and reuses cached results", async () => {
-    const fetcher = vi
-      .fn()
-      .mockResolvedValue({
-        ok: true,
-        json: async () => [
-          {
-            lat: "52.09",
-            lon: "5.12",
-            display_name: "Utrecht, Netherlands",
-            address: { country_code: "nl" },
-          },
-        ],
-      });
+    const fetcher = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [
+        {
+          lat: "52.09",
+          lon: "5.12",
+          display_name: "Utrecht, Netherlands",
+          address: { country_code: "nl" },
+        },
+      ],
+    });
     vi.stubGlobal("fetch", fetcher);
     const { findLocations } = await import("./geocoding");
     expect(fetcher).not.toHaveBeenCalled();
@@ -62,6 +63,56 @@ describe("property address lookup", () => {
     expect(
       (fetcher.mock.calls[0][0] as URL).searchParams.has("countrycodes"),
     ).toBe(false);
+  });
+
+  it("keeps localized lookup results in separate caches without changing coordinates", async () => {
+    const clock = vi.spyOn(Date, "now").mockReturnValue(2000);
+    const fetcher = vi.fn().mockImplementation(async (url: URL) => ({
+      ok: true,
+      json: async () => [
+        {
+          lat: "35.6812",
+          lon: "139.7671",
+          display_name:
+            url.searchParams.get("accept-language") === "ja-JP"
+              ? "東京駅"
+              : "Tokyo Station",
+          address: { country_code: "jp" },
+        },
+      ],
+    }));
+    vi.stubGlobal("fetch", fetcher);
+    const { findLocations } = await import("./geocoding");
+    const japanese = await findLocations("Tokyo Station", "JP", "ja-jp");
+    expect(japanese[0]).toMatchObject({
+      label: "東京駅",
+      latitude: 35.6812,
+      longitude: 139.7671,
+      country: "JP",
+    });
+    expect(
+      (fetcher.mock.calls[0][0] as URL).searchParams.get("countrycodes"),
+    ).toBe("jp");
+    expect(await findLocations("tokyo station", "jp", "ja-JP")).toEqual(
+      japanese,
+    );
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    clock.mockReturnValue(4000);
+    const english = await findLocations("Tokyo Station", "JP", "en-GB");
+    expect(english[0]).toMatchObject({
+      label: "Tokyo Station",
+      latitude: 35.6812,
+      longitude: 139.7671,
+    });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(
+      (fetcher.mock.calls[1][0] as URL).searchParams.get("accept-language"),
+    ).toBe("en-GB");
+    clock.mockReturnValue(6000);
+    await findLocations("Tokyo Station", "JP", "invalid_locale");
+    expect(
+      (fetcher.mock.calls[2][0] as URL).searchParams.get("accept-language"),
+    ).toBe("en");
   });
 
   it("handles unavailable services and empty addresses", async () => {

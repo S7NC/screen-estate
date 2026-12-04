@@ -70,7 +70,9 @@ for (const width of [390, 1280]) {
       .click();
     await expect(form.locator('[name="latitude"]')).toHaveValue("52.090700");
     await expect(form.locator('[name="longitude"]')).toHaveValue("5.121400");
-    await expect(form.locator('[name="location_precision"]')).toHaveValue("exact");
+    await expect(form.locator('[name="location_precision"]')).toHaveValue(
+      "exact",
+    );
     await expect(form.locator('[name="country"]')).toHaveValue("NL");
     await expect(page.locator(".location-status")).toContainText(
       "will be public",
@@ -111,8 +113,101 @@ test("lookup failure leaves manual coordinates available", async ({ page }) => {
   );
   await page.locator('#listing-form [name="latitude"]').fill("52.09");
   await page.locator('#listing-form [name="longitude"]').fill("5.12");
-  await expect(page.locator('#listing-form [name="location_precision"]')).toHaveValue("exact");
+  await expect(
+    page.locator('#listing-form [name="location_precision"]'),
+  ).toHaveValue("exact");
   await expect(page.locator('#listing-form [name="latitude"]')).toHaveValue(
     "52.09",
   );
 });
+
+for (const [country, address, latitude, longitude] of [
+  ["DE", "Berlin, Germany", "52.520000", "13.405000"],
+  ["US", "New York, USA", "40.712800", "-74.006000"],
+  ["JP", "Tokyo, Japan", "35.676200", "139.650300"],
+]) {
+  test(`${country} location confirmation is explicit and country transitions preserve address facts`, async ({
+    page,
+  }) => {
+    let lookups = 0;
+    await page.setViewportSize({
+      width: country === "JP" ? 390 : 1280,
+      height: 900,
+    });
+    await page.addInitScript(() => {
+      navigator.geolocation.getCurrentPosition = () => {
+        throw new Error("Location authoring must not guess device location");
+      };
+      navigator.geolocation.watchPosition = () => {
+        throw new Error("Location authoring must not watch device location");
+      };
+    });
+    await page.routeWebSocket(/^wss:/, (socket) =>
+      socket.onMessage((raw) => {
+        const [type, id] = JSON.parse(String(raw));
+        if (type === "REQ") socket.send(JSON.stringify(["EOSE", id]));
+      }),
+    );
+    await page.route(
+      "https://nominatim.openstreetmap.org/**",
+      async (route) => {
+        lookups++;
+        expect(new URL(route.request().url()).searchParams.get("q")).toBe(
+          address,
+        );
+        await route.fulfill({
+          json: [
+            {
+              lat: latitude,
+              lon: longitude,
+              display_name: address,
+              address: { country_code: country.toLowerCase() },
+            },
+          ],
+        });
+      },
+    );
+    await page.route("https://tiles.openfreemap.org/**", (route) =>
+      route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
+    );
+    await page.goto("/dashboard/#editor");
+    await fillPublicationContext(page);
+    const form = page.locator("#listing-form");
+    await form.locator('[name="title"]').fill(`${country} property`);
+    await form.locator('[name="description"]').fill("International property.");
+    await form.locator('[name="location"]').fill(address);
+    await form.locator('[name="street"]').fill("Original street");
+    await form.locator('[name="unit"]').fill("004");
+    await form.locator('[name="country"]').selectOption("BE");
+    await form.locator('[name="jurisdiction"]').selectOption("BE-BRU");
+    await form.locator('[name="country"]').selectOption(country);
+    await expect(form.locator('[name="jurisdiction"]')).toHaveValue("");
+    await expect(form.locator('[name="jurisdiction"]')).toBeHidden();
+    await expect(form.locator('[name="jurisdiction"] option')).toHaveCount(1);
+    await expect(form.locator("[data-location-legal-notice]")).toBeVisible();
+    await expect(form.locator("[data-location-legal-notice]")).toHaveText(
+      "Local legal requirements are not covered for this country. Review them independently; publication does not certify compliance.",
+    );
+    await expect(form.locator('[name="location"]')).toHaveValue(address);
+    await expect(form.locator('[name="street"]')).toHaveValue(
+      "Original street",
+    );
+    await expect(form.locator('[name="unit"]')).toHaveValue("004");
+    expect(lookups).toBe(0);
+    await page.locator("#find-property-location").click();
+    await page.locator(".location-matches button").click();
+    await expect(form.locator('[name="latitude"]')).toHaveValue("");
+    await expect(form.locator('[name="longitude"]')).toHaveValue("");
+    await page.locator("#confirm-property-location").click();
+    await expect(form.locator('[name="latitude"]')).toHaveValue(latitude);
+    await expect(form.locator('[name="longitude"]')).toHaveValue(longitude);
+    await expect(form.locator('[name="country"]')).toHaveValue(country);
+    await expect(form.locator('[name="jurisdiction"]')).toHaveValue("");
+    await expect(form.locator('[name="location_precision"]')).toHaveValue(
+      "exact",
+    );
+    await page.locator("#composer-next").click();
+    await expect(page.locator("[data-publication-review]")).toBeVisible();
+    expect(lookups).toBe(1);
+  });
+}

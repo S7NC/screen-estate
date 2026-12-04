@@ -138,6 +138,15 @@ export function renderListingDetail(
   ]
     .filter(Boolean)
     .join(", ");
+  // Do not impose Benelux postal ordering on addresses from other countries.
+  const addressComponents = [
+    ["Street", addressFact("street")],
+    ["House number", addressFact("house_number")],
+    ["Apartment or unit", addressFact("unit")],
+    ["Postal code", addressFact("postal_code")],
+    ["Town or city", addressFact("municipality")],
+  ].filter(([, value]) => value);
+  const regionalAddress = ["NL", "BE"].includes(listing.country.toUpperCase());
 
   return `<article class="listing-detail">
     <nav class="listing-breadcrumb" aria-label="${text("Property navigation")}"><a class="listing-back" href="${escape(links.back)}"><span aria-hidden="true">&larr;</span> ${text(links.preview ? "Back to editor" : "Back to property search")}</a></nav>
@@ -146,7 +155,7 @@ export function renderListingDetail(
       <div class="listing-heading-copy">
         <h1 data-user-content>${escape(listing.title)}</h1>
         <p class="listing-address"${listing.location ? " data-user-content" : ""}>${listing.location ? escape(listing.location) : text("Location not supplied")}</p>
-        ${publicAddress && publicAddress !== listing.location ? `<p class="listing-public-address" data-user-content>${escape(publicAddress)}</p>` : ""}
+        ${regionalAddress ? (publicAddress && publicAddress !== listing.location ? `<p class="listing-public-address" data-user-content>${escape(publicAddress)}</p>` : "") : addressComponents.length ? `<dl class="listing-address-components">${addressComponents.map(([label, value]) => `<div><dt>${text(label)}</dt><dd data-user-content>${escape(value)}</dd></div>`).join("")}</dl>` : ""}
         ${listing.summary ? `<p class="listing-summary" data-user-content>${escape(listing.summary)}</p>` : ""}
       </div>
       <div class="listing-price"><p>${price}</p>${listing.frequency && listing.price !== null ? `<span data-user-content>/ ${text(listing.frequency)}</span>` : ""}</div>

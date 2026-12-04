@@ -1055,6 +1055,8 @@ test("desktop opens filters without map requests and opts into real map pins", a
     page.locator("#property-map canvas.maplibregl-canvas"),
   ).toBeVisible();
   await expect(page.locator(".property-price-pin")).toHaveCount(4);
+  await populated(page);
+  await expect(page.locator("#area-filter-status")).toBeHidden();
   await expect(
     page.locator(".property-price-pin").filter({ hasText: "1,200" }),
   ).toHaveCount(0);
@@ -1253,6 +1255,8 @@ test("390px search defaults to filters and opts into map above cards without ove
   await expect(page.locator(".results-panel")).toBeVisible();
   await expect(page.locator("#property-map canvas")).toBeVisible();
   await expect(page.locator(".property-price-pin")).toHaveCount(4);
+  await populated(page);
+  await expect(page.locator("#area-filter-status")).toBeHidden();
   await expect(page.locator("#search-area")).toHaveText("Apply this area");
   await expect(page.locator("#search-area")).toBeEnabled();
   await page.locator("#search-area").click();
@@ -1260,8 +1264,15 @@ test("390px search defaults to filters and opts into map above cards without ove
     "data-view",
     "list",
   );
-  // The initial US area excludes all European fixtures, including unmapped listings.
-  await expect(page.locator(".property-card")).toHaveCount(0);
+  // The worldwide area includes every mapped fixture, but not the unmapped studio.
+  await expect(page.locator(".property-card h3")).toHaveText([
+    "Garden residence",
+    "Dune cottage",
+    "Harbour apartment",
+    "Canal townhouse",
+  ]);
+  await expect(page.locator("[data-loaded-count]")).toHaveText("5");
+  await expect(page.locator("[data-match-count]")).toHaveText("4");
   await expect(page.locator("#area-filter-status")).toBeVisible();
   await expect(page.locator("#remove-area")).toBeVisible();
   await expect(

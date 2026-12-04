@@ -653,12 +653,12 @@ async function createMap() {
       container: "property-map",
       style: "https://tiles.openfreemap.org/styles/positron",
       bounds: [
-        [-125, 24],
-        [-66, 50],
+        [-180, -70],
+        [180, 80],
       ],
-      fitBoundsOptions: { padding: 24, maxZoom: 3.5 },
+      fitBoundsOptions: { padding: 24, maxZoom: 1.5 },
       renderWorldCopies: false,
-      minZoom: 1,
+      minZoom: -1,
       maxZoom: 18,
       attributionControl: { compact: true },
     });
@@ -1559,6 +1559,28 @@ function mountClientShell(views: Record<string, HTMLElement>) {
   showDashboardView();
 }
 
+function restoreFormValue(
+  control: Element | RadioNodeList | null,
+  value: string,
+) {
+  if (!(
+    control instanceof HTMLInputElement ||
+    control instanceof HTMLSelectElement ||
+    control instanceof HTMLTextAreaElement
+  ))
+    return;
+  // Dependent selects may not yet contain a saved region or imported value.
+  if (
+    control instanceof HTMLSelectElement &&
+    ![...control.options].some((option) => option.value === value)
+  ) {
+    const option = new Option(value, value);
+    option.dataset.userContent = "";
+    control.add(option);
+  }
+  control.value = value;
+}
+
 function renderDashboard() {
   if (!app) return;
   const previousForm = app.querySelector<HTMLFormElement>("#listing-form");
@@ -1666,7 +1688,7 @@ function renderDashboard() {
       ["rent", "For rent"],
     ],
     tag("transaction") || "sale",
-  )}${select("propertyType", "Property type", types.slice(1), tag("property_type") || "house")}${field("price", "Price (blank = on request)", price?.[1] ?? "", "number", 'min="0" step="any"')}${field("currency", "Currency code", (price?.[2] ?? tag("currency")) || "EUR", "text", 'required minlength="3" maxlength="3"')}${select(
+  )}${select("propertyType", "Property type", types.slice(1), tag("property_type") || "house")}${field("price", "Price (blank = on request)", price?.[1] ?? "", "number", 'min="0" step="any"')}${field("currency", "Currency code", price?.[2] ?? tag("currency"), "text", 'required minlength="3" maxlength="3" placeholder="USD, EUR, JPY"')}${select(
     "frequency",
     "Rental period",
     [
@@ -1780,13 +1802,8 @@ function renderDashboard() {
   composerForm.noValidate = true;
   if (composerValues)
     for (const [name, value] of Object.entries(composerValues)) {
-      const control = composerForm.elements.namedItem(name);
-      if (
-        typeof value === "string" &&
-        control instanceof HTMLElement &&
-        "value" in control
-      )
-        (control as HTMLInputElement).value = value;
+      if (typeof value === "string")
+        restoreFormValue(composerForm.elements.namedItem(name), value);
     }
   composerForm.dispatchEvent(new Event("change"));
   const contextStep = publicationControls.context;
@@ -2112,10 +2129,12 @@ function renderDashboard() {
   profileStatus.textContent = t(profileDiscoveryStatus);
   profileStatus.hidden = !pubkey || !profileDiscoveryStatus;
   profilePanel.querySelector("#profile-form")!.before(profileStatus);
-  profilePanel.querySelector("#profile-form button")!.insertAdjacentHTML(
-    "beforebegin",
-    `${field("nip05", "NIP-05 identifier", typeof profile.nip05 === "string" ? profile.nip05 : "", "text", 'placeholder="name@domain.com" aria-describedby="profile-nip05-help"')}<p class="muted" id="profile-nip05-help">Use name@domain.com. Your domain must publish a matching /.well-known/nostr.json entry.</p>`,
-  );
+  profilePanel
+    .querySelector("#profile-form button")!
+    .insertAdjacentHTML(
+      "beforebegin",
+      `${field("nip05", "NIP-05 identifier", typeof profile.nip05 === "string" ? profile.nip05 : "", "text", 'placeholder="name@domain.com" aria-describedby="profile-nip05-help"')}<p class="muted" id="profile-nip05-help">Use name@domain.com. Your domain must publish a matching /.well-known/nostr.json entry.</p>`,
+    );
   if (
     typeof profile.display_name !== "string" &&
     typeof profile.displayName === "string"
@@ -2606,11 +2625,10 @@ function renderDashboard() {
       }
       const form = document.querySelector<HTMLFormElement>("#listing-form")!;
       for (const [name, value] of Object.entries(draft.input)) {
-        const control = form.elements.namedItem(
-          name,
-        ) as HTMLInputElement | null;
-        if (control)
-          control.value = Array.isArray(value) ? value.join("\n") : value;
+        restoreFormValue(
+          form.elements.namedItem(name),
+          Array.isArray(value) ? value.join("\n") : value,
+        );
       }
       form.dispatchEvent(new Event("change"));
       composerDraftBaseline = composerDraftSignature();

@@ -526,6 +526,167 @@ async function noSecretLeak(
 }
 
 for (const width of [390, 1280]) {
+  for (const listing of [
+    {
+      country: "US",
+      currency: "USD",
+      price: "325000.5",
+      location: "Portland, Oregon",
+      street: "NW Everett Street",
+      house_number: "123",
+      unit: "4B",
+      postal_code: "97209",
+      municipality: "Portland",
+      latitude: "45.5231",
+      longitude: "-122.6765",
+    },
+    {
+      country: "JP",
+      currency: "JPY",
+      price: "42000000",
+      location: "Kyoto, Japan",
+      street: "Marutamachi-dori",
+      house_number: "12-3",
+      unit: "502",
+      postal_code: "604-0871",
+      municipality: "Kyoto",
+      latitude: "35.0116",
+      longitude: "135.7681",
+    },
+  ]) {
+    test(`${width}px worldwide ${listing.country}/${listing.currency} create, review, acknowledge and reopen/edit losslessly`, async ({
+      page,
+    }) => {
+      const mock = await network(page);
+      await page.setViewportSize({ width, height: 900 });
+      await fillGuest(page);
+      const form = page.locator("#listing-form");
+      const control = (name: string) => form.locator(`[name="${name}"]`);
+      const notice =
+        "Local legal requirements are not covered for this country. Review them independently; publication does not certify compliance.";
+      await expect(control("currency")).not.toHaveAttribute("required", "");
+      await control("country").selectOption(listing.country);
+      await expect(control("jurisdiction")).toHaveValue("");
+      await expect(control("jurisdiction")).toBeHidden();
+      const locationNotice = form.locator("[data-location-legal-notice]");
+      await expect(locationNotice).toBeVisible();
+      await expect(locationNotice).toHaveText(notice);
+      const values = {
+        title: `${listing.country} worldwide home`,
+        description: `Exact public description for ${listing.country}.`,
+        ...listing,
+      };
+      for (const [name, value] of Object.entries(values)) {
+        if (!["country", "currency", "price"].includes(name))
+          await control(name).fill(value);
+      }
+      await control("price_mode").selectOption("fixed");
+      await control("price").fill(listing.price);
+      await control("currency").fill("");
+      await page.locator("#composer-next").click();
+      await expect(page.locator('[data-composer-step="1"]')).toBeVisible();
+      await expect(page.locator("#choose-extension")).toBeHidden();
+      expect(mock.events.size).toBe(0);
+      await control("currency").fill(listing.currency);
+      await page.locator("#composer-next").click();
+      const review = page.locator("[data-publication-review]");
+      await expect(review).toBeVisible();
+      await expect(review.locator("[data-publication-coverage-notice]")).toBeVisible();
+      await expect(review.locator("[data-publication-coverage-notice]")).toHaveText(
+        notice,
+      );
+      for (const value of [
+        values.title,
+        listing.street,
+        listing.house_number,
+        listing.postal_code,
+        listing.latitude,
+        listing.longitude,
+      ])
+        await expect(review).toContainText(value);
+      expect(mock.events.size).toBe(0);
+      const pubkey = await extension(page);
+      await page.locator("#choose-extension").click();
+      await page.locator("#publish-listing").click();
+      await expect(page.locator("#app-message")).toContainText(
+        "1/1 relays acknowledged",
+      );
+      await expect(page.locator('[data-composer-step="3"]')).toBeVisible();
+      expect(mock.events.size).toBe(1);
+      const original = [...mock.events.values()][0];
+      expect(verifyEvent(original)).toBe(true);
+      expect(original.kind).toBe(30402);
+      expect(original.pubkey).toBe(pubkey);
+      expect(original.content).toBe(values.description);
+      expect(original.tags).toContainEqual([
+        "price",
+        listing.price,
+        listing.currency,
+      ]);
+      expect(original.tags).toContainEqual(["location", listing.location]);
+      for (const [name, value] of Object.entries({
+        country: listing.country,
+        street: listing.street,
+        house_number: listing.house_number,
+        unit: listing.unit,
+        postal_code: listing.postal_code,
+        municipality: listing.municipality,
+        latitude: listing.latitude,
+        longitude: listing.longitude,
+        price_mode: "fixed",
+      }))
+        expect(original.tags).toContainEqual(["vastgoed", name, value]);
+      expect(
+        original.tags.some(
+          ([name, key]) =>
+            ["vastgoed-schema", "vastgoed_schema", "jurisdiction"].includes(name) ||
+            (name === "vastgoed" && key === "jurisdiction"),
+        ),
+      ).toBe(false);
+      await page.locator("#finish-listing").click();
+      await page.goto("/dashboard/");
+      await page
+        .locator('#npub-login [name="npub"]')
+        .fill(nip19.npubEncode(pubkey));
+      await page.locator("#npub-login button").click();
+      await expect(page.locator(".client-status")).toHaveText("1 listing loaded");
+      await page.locator("[data-edit]").click();
+      await expect(page.locator('[data-composer-step="1"]')).toBeVisible();
+      for (const [name, value] of Object.entries(values))
+        await expect(control(name)).toHaveValue(value);
+      await expect(control("jurisdiction")).toHaveValue("");
+      await expect(locationNotice).toBeVisible();
+      await control("title").fill(`${values.title} reviewed`);
+      await page.locator("#composer-next").click();
+      await expect(review.locator("[data-publication-coverage-notice]")).toHaveText(
+        notice,
+      );
+      await extension(page);
+      await page.locator("#choose-extension").click();
+      await page.locator("#publish-listing").click();
+      await expect(page.locator("#app-message")).toContainText(
+        "1/1 relays acknowledged",
+      );
+      expect(mock.events.size).toBe(2);
+      const updated = [...mock.events.values()][1];
+      expect(verifyEvent(updated)).toBe(true);
+      expect(updated.pubkey).toBe(original.pubkey);
+      expect(updated.content).toBe(original.content);
+      expect(updated.tags.filter(([name]) => name !== "title")).toEqual(
+        original.tags.filter(([name]) => name !== "title"),
+      );
+      expect(updated.tags).toContainEqual(["title", `${values.title} reviewed`]);
+      expect(mock.writes).toHaveLength(0);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    });
+  }
+}
+
+for (const width of [390, 1280]) {
   test(`${width}px new listing requires context before details without signing or uploading`, async ({
     page,
   }) => {

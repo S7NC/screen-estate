@@ -1,6 +1,6 @@
 import type * as MapLibre from "maplibre-gl";
 import { findLocations, type LocationMatch } from "./geocoding";
-import { t } from "./i18n";
+import { getLocale, t } from "./i18n";
 import "../assets/css/location-picker.css";
 
 let dispose: (() => void) | undefined;
@@ -81,7 +81,11 @@ export function mountLocationPicker(form: HTMLFormElement) {
     location.setCustomValidity("");
     status.textContent = "Finding your property address...";
     try {
-      const results = await findLocations(location.value, country.value);
+      const results = await findLocations(
+        location.value,
+        country.value,
+        getLocale(),
+      );
       if (dead || request !== version) return;
       status.textContent = results.length
         ? "Choose a matching address, then confirm its map pin."

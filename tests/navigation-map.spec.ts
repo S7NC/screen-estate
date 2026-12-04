@@ -5,11 +5,19 @@ import {
   verifyEvent,
   type Filter,
 } from "nostr-tools";
-import type { Map as LibreMap } from "maplibre-gl";
+import type { Map as LibreMap, MapOptions } from "maplibre-gl";
 
 declare global {
   interface Window {
     __testMap: LibreMap;
+    __testMapOptions: Pick<
+      MapOptions,
+      | "bounds"
+      | "fitBoundsOptions"
+      | "minZoom"
+      | "maxZoom"
+      | "renderWorldCopies"
+    >;
   }
 }
 
@@ -23,6 +31,20 @@ async function network(page: Page, instrumentMap = false) {
       longitude: -74,
       latitude: 40.71,
     },
+    ...(instrumentMap
+      ? [
+          {
+            title: "Tokyo projection fixture",
+            longitude: 139.69,
+            latitude: 35.68,
+          },
+          {
+            title: "Sydney projection fixture",
+            longitude: 151.21,
+            latitude: -33.87,
+          },
+        ]
+      : []),
   ];
   const fixtures = points.map((point, index) =>
     finalizeEvent(
@@ -70,14 +92,24 @@ async function network(page: Page, instrumentMap = false) {
       const response = await route.fetch();
       const source = await response.text();
       expect(source).toContain("import * as maplibregl");
-      // Only the intercepted test response exposes an instance. Real workers,
+      // Only the intercepted test response exposes an instance and its options. Real workers,
       // projection, controls, rendering and marker layout remain unmodified.
       const body = source
         .replace("import * as maplibregl", "import * as actualMaplibre")
         .replace(
           "maplibregl.setWorkerUrl",
           `const maplibregl = { ...actualMaplibre, Map: class extends actualMaplibre.Map {
-          constructor(options) { super(options); window.__testMap = this; }
+          constructor(options) {
+            window.__testMapOptions = structuredClone({
+              bounds: options.bounds,
+              fitBoundsOptions: options.fitBoundsOptions,
+              minZoom: options.minZoom,
+              maxZoom: options.maxZoom,
+              renderWorldCopies: options.renderWorldCopies,
+            });
+            super(options);
+            window.__testMap = this;
+          }
         }};\nmaplibregl.setWorkerUrl`,
         );
       await route.fulfill({ response, body });
@@ -297,7 +329,7 @@ async function projection(
 }
 
 for (const width of [390, 1280]) {
-  test(`${width}px real MapLibre starts over the US with full-width map above cards and pins follow zoom, pan and resize`, async ({
+  test(`${width}px real MapLibre starts worldwide with full-width map above cards and pins follow zoom, pan and resize`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -308,7 +340,7 @@ for (const width of [390, 1280]) {
         mapRequests.push(request.url());
     });
     await page.goto("/search/");
-    await expect(page.locator(".property-card")).toHaveCount(3);
+    await expect(page.locator(".property-card")).toHaveCount(points.length);
     await expect(page.locator(".search-layout")).toHaveAttribute(
       "data-view",
       "list",
@@ -327,7 +359,12 @@ for (const width of [390, 1280]) {
     expect(await page.evaluate(() => !!window.__testMap)).toBe(false);
     expect(mapRequests).toEqual([]);
     await page.locator('[data-search-view="map"]').click();
-    await expect(page.locator(".property-price-pin")).toHaveCount(3);
+    await expect(page.locator(".property-price-pin")).toHaveCount(
+      points.length,
+    );
+    await expect(page.locator(".property-card")).toHaveCount(points.length);
+    await expect(page.locator("#area-filter-status")).toBeHidden();
+    await expect(page.locator("#remove-area")).toBeHidden();
     await expect(page.locator("#property-map canvas")).toBeVisible();
     await expect(page.locator(".search-layout")).toHaveAttribute(
       "data-view",
@@ -342,55 +379,87 @@ for (const width of [390, 1280]) {
       .poll(() => page.evaluate(() => !!window.__testMap?.loaded()))
       .toBe(true);
     const initial = await page.evaluate(() => ({
+      options: window.__testMapOptions,
       center: window.__testMap.getCenter().toArray(),
       bounds: window.__testMap.getBounds().toArray(),
+      zoom: window.__testMap.getZoom(),
+      minZoom: window.__testMap.getMinZoom(),
+      nativeMinZoom: window.__testMap.getMinZoom(true),
+      maxZoom: window.__testMap.getMaxZoom(),
+      overviewZoom: window.__testMap.cameraForBounds(
+        [
+          [-180, -70],
+          [180, 80],
+        ],
+        { padding: 24, maxZoom: 1.5 },
+      )!.zoom,
     }));
-    expect(initial.center[0]).toBeGreaterThan(-100);
-    expect(initial.center[0]).toBeLessThan(-90);
-    expect(initial.center[1]).toBeGreaterThan(35);
-    expect(initial.center[1]).toBeLessThan(45);
-    expect(initial.bounds[0][0]).toBeLessThanOrEqual(-125 + 0.01);
-    expect(initial.bounds[1][0]).toBeGreaterThanOrEqual(-66 - 0.01);
-    expect(initial.bounds[0][1]).toBeLessThanOrEqual(24 + 0.01);
-    expect(initial.bounds[1][1]).toBeGreaterThanOrEqual(50 - 0.01);
-    expect(initial.bounds[1][0]).toBeLessThan(4.36);
+    expect(initial.options).toEqual({
+      bounds: [
+        [-180, -70],
+        [180, 80],
+      ],
+      fitBoundsOptions: { padding: 24, maxZoom: 1.5 },
+      minZoom: -1,
+      maxZoom: 18,
+      renderWorldCopies: false,
+    });
+    expect(initial.center[0]).toBeCloseTo(0, 2);
+    expect(initial.bounds[0][0]).toBeLessThan(0);
+    expect(initial.bounds[1][0]).toBeGreaterThan(0);
+    expect(initial.bounds[0][1]).toBeLessThan(0);
+    expect(initial.bounds[1][1]).toBeGreaterThan(0);
+    expect(initial.minZoom).toBe(-1);
+    expect(initial.maxZoom).toBe(18);
+    // Native Mercator constraints can crop the requested overview to fill the viewport.
+    expect(initial.zoom).toBeCloseTo(
+      Math.max(initial.overviewZoom!, initial.nativeMinZoom),
+      2,
+    );
     await projection(page, points);
+    // Keep regional projection checks independent of distant markers wrapping worlds.
+    const regionalPoints = points.slice(0, 3);
+    await page.evaluate(() =>
+      window.__testMap.jumpTo({ center: [-74, 40.71], zoom: 8 }),
+    );
+    await projection(page, regionalPoints);
+    await expect(page.locator(".property-card")).toHaveCount(points.length);
     await page.locator("#search-area").click();
     await expect(page.locator(".property-card h3")).toHaveText([
       "New York projection fixture",
     ]);
     await page.locator("#remove-area").click();
-    await expect(page.locator(".property-card")).toHaveCount(3);
+    await expect(page.locator(".property-card")).toHaveCount(points.length);
     await page.locator('[data-search-view="map"]').click();
     for (const zoom of [3, 5, 8]) {
       await page.evaluate(
         (zoom) => window.__testMap.jumpTo({ center: [5, 52], zoom }),
         zoom,
       );
-      await projection(page, points);
+      await projection(page, regionalPoints);
       await page.evaluate(() =>
         window.__testMap.panBy([65, -40], { duration: 0 }),
       );
-      await projection(page, points);
+      await projection(page, regionalPoints);
     }
     await page.locator(".maplibregl-ctrl-zoom-in").click();
     await expect
       .poll(() => page.evaluate(() => window.__testMap.isMoving()))
       .toBe(false);
-    await projection(page, points);
+    await projection(page, regionalPoints);
     for (const view of ["list", "map"]) {
       await page.locator(`[data-search-view="${view}"]`).click();
       await expect(page.locator(".search-layout")).toHaveAttribute(
         "data-view",
         view,
       );
-      if (view !== "list") await projection(page, points);
+      if (view !== "list") await projection(page, regionalPoints);
     }
     await page.setViewportSize({
       width: width === 390 ? 768 : 1100,
       height: 800,
     });
-    await projection(page, points);
+    await projection(page, regionalPoints);
     await page.evaluate(() =>
       window.__testMap.fitBounds(
         [
@@ -403,6 +472,19 @@ for (const width of [390, 1280]) {
     const bounds = await page.evaluate(() =>
       window.__testMap.getBounds().toArray(),
     );
+    const areaPoints = [...points]
+      .reverse()
+      .filter(
+        (point) =>
+          point.longitude >= bounds[0][0] &&
+          point.longitude <= bounds[1][0] &&
+          point.latitude >= bounds[0][1] &&
+          point.latitude <= bounds[1][1],
+      );
+    expect(areaPoints.map((point) => point.title)).toEqual([
+      "Delft projection fixture",
+      "Utrecht projection fixture",
+    ]);
     await page.locator("#search-area").click();
     await expect(page.locator(".search-layout")).toHaveAttribute(
       "data-view",
@@ -410,16 +492,7 @@ for (const width of [390, 1280]) {
     );
     await expect(page.locator("#property-map")).toBeHidden();
     await expect(page.locator(".property-card h3")).toHaveText(
-      [...points]
-        .reverse()
-        .filter(
-          (point) =>
-            point.longitude >= bounds[0][0] &&
-            point.longitude <= bounds[1][0] &&
-            point.latitude >= bounds[0][1] &&
-            point.latitude <= bounds[1][1],
-        )
-        .map((point) => point.title),
+      areaPoints.map((point) => point.title),
     );
     await expect(page.locator("#area-filter-status")).toBeVisible();
     await expect(page.locator("#remove-area")).toBeVisible();
@@ -427,13 +500,13 @@ for (const width of [390, 1280]) {
       page.locator(".map-panel #remove-area, .map-panel #area-filter-status"),
     ).toHaveCount(0);
     await page.locator("#remove-area").click();
-    await expect(page.locator(".property-card")).toHaveCount(3);
+    await expect(page.locator(".property-card")).toHaveCount(points.length);
     await expect(page.locator("#area-filter-status")).toBeHidden();
     await page.locator('[data-search-view="map"]').click();
     await page.locator("#search-area").click();
     await page.locator('[data-search-view="map"]').click();
     await page.locator(".map-panel #clear-area").click();
-    await expect(page.locator(".property-card")).toHaveCount(3);
+    await expect(page.locator(".property-card")).toHaveCount(points.length);
     await expect(page.locator("#area-filter-status")).toBeHidden();
     await page.screenshot({
       path: test.info().outputPath(`map-projection-${width}.png`),

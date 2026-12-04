@@ -54,6 +54,53 @@ describe.runIf(process.env.PUBLICATION_BROWSER_TESTS === "1")(
       await server?.close();
     });
 
+    it("makes the region required marker conditional without weakening declared profiles", async () => {
+      const result = await page.evaluate(async () => {
+        const { mountPublicationControls } = await new Function(
+          "return import('/src/publication-profile.ts')",
+        )();
+        const form = document.querySelector("form")!;
+        const api = mountPublicationControls(form, null);
+        const country = form.elements.namedItem("country") as HTMLInputElement;
+        const marker = form.querySelector<HTMLElement>(
+          '[data-publication-field="jurisdiction"] [data-publication-required]',
+        )!;
+        const states = [];
+        for (const value of ["", "DE", "FR", "US", "JP", "AU", "NL", "BE"]) {
+          country.value = value;
+          api.refresh();
+          states.push(marker.hidden);
+        }
+        const declaredForm = document.createElement("form");
+        declaredForm.innerHTML = '<div class="form-grid"></div>';
+        document.body.append(declaredForm);
+        mountPublicationControls(declaredForm, {
+          tags: [
+            ["vastgoed-schema", "0.2.0-draft"],
+            ["vastgoed", "country", "DE"],
+          ],
+          content: "",
+        });
+        return {
+          states,
+          declared: declaredForm.querySelector<HTMLElement>(
+            '[data-publication-field="jurisdiction"] [data-publication-required]',
+          )!.hidden,
+        };
+      });
+      expect(result.states).toEqual([
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+      ]);
+      expect(result.declared).toBe(false);
+    });
+
     it("returns the exact API, keeps canonical fields enabled, and safely validates unanswered choices", async () => {
       const result = await page.evaluate(async () => {
         const { mountPublicationControls, PUBLICATION_FIELDS } =

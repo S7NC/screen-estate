@@ -23,6 +23,9 @@ describe("publication validation mapping", () => {
     ["Rent requires an explicit recurrence", "frequency"],
     ["Review rental recurrence before switching to sale", "frequency"],
     ["Currency must be an uppercase three-letter code", "currency"],
+    ["Country must be an uppercase ISO 3166-1 alpha-2 code", "country"],
+    ["Country and supported jurisdiction must agree", "jurisdiction"],
+    ["jurisdiction has an unsupported value", "jurisdiction"],
     ["On-request mode must omit price basis and rates", "price_mode"],
     [
       "A valid default BCP 47 publication language is required",

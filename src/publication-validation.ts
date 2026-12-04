@@ -11,7 +11,8 @@ const messages = {
   sale: "Review the rental period and use a one-time price for a sale.",
   request: "Review and clear the retained amounts to use Price on request.",
   rate: "Review the area rates and total price; they must agree exactly after currency rounding.",
-  global: "This listing needs review before publishing. Check the original data and resolve conflicting or unsupported information.",
+  global:
+    "This listing needs review before publishing. Check the original data and resolve conflicting or unsupported information.",
   summary: "Review the listing",
 };
 function message(key: keyof typeof messages, field = "") {
@@ -36,7 +37,14 @@ const fields = new Map([
     (field) => [field.key, field.label] as [string, string],
   ),
 ]);
-for (const [key, label] of Object.entries({ country: "Country", jurisdiction: "Region", price_mode: "Price display", charges_frequency: "Charges frequency", location_precision: "Map accuracy" })) fields.set(key, label);
+for (const [key, label] of Object.entries({
+  country: "Country",
+  jurisdiction: "Region",
+  price_mode: "Price display",
+  charges_frequency: "Charges frequency",
+  location_precision: "Map accuracy",
+}))
+  fields.set(key, label);
 const exact: Record<string, [string | null, keyof typeof messages]> = {
   "Supply a total price, or explicitly select on-request": ["price", "price"],
   "A supplied price requires price_basis=total": ["price", "price"],
@@ -73,8 +81,8 @@ const exact: Record<string, [string | null, keyof typeof messages]> = {
   ],
   "Project/portfolio authoring is unavailable: scoped components require a dedicated editor":
     ["offered_scope", "value"],
-  "Country and supported jurisdiction must agree; other countries are unavailable for this profile":
-    ["jurisdiction", "value"],
+  "Country must be an uppercase ISO 3166-1 alpha-2 code": ["country", "value"],
+  "Country and supported jurisdiction must agree": ["jurisdiction", "value"],
 };
 
 /** Only complete encoder patterns are recognized. Conflicts never get guessed from substrings. */

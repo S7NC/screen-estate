@@ -1,9 +1,11 @@
 import type { Event } from "nostr-tools";
 import pinned from "./publication-registry.json";
 import { getLanguage, t } from "./i18n";
+import { COUNTRY_CODES } from "./countries";
 import {
   applicablePublicationFields,
   controlName,
+  isInternationalPublicationCountry,
   PUBLICATION_FIELDS,
   valueOf,
   type PublicationField,
@@ -123,7 +125,7 @@ export function publicationFormValues(event: Event | null): Values {
     description: event?.content ?? "",
     location: tag("location"),
     price: price?.[1] ?? "",
-    currency: price?.[2] ?? (tag("currency") || (event ? "" : "EUR")),
+    currency: price?.[2] ?? tag("currency"),
     frequency: price?.[3] ?? tag("frequency"),
     status: tag("status") || "active",
     publicationLanguage: tag("vastgoed-language"),
@@ -303,6 +305,7 @@ export function buildPublicationTags(
     if (changed("price")) input.price = canonicalizeDecimal(input.price);
   }
   const facts = applicablePublicationFields(values);
+  const international = isInternationalPublicationCountry(values.country);
   const generated: string[][] = [];
   if (original) assertUnambiguous(original.tags);
   if (
@@ -313,22 +316,13 @@ export function buildPublicationTags(
     throw new Error(
       "A stable identifier and valid original publication time are required",
     );
+  if (
+    (!original || changed("country")) &&
+    !COUNTRY_CODES.includes(values.country)
+  )
+    throw new Error("Country must be an uppercase ISO 3166-1 alpha-2 code");
   if (!legacy) {
     const version = original?.tags.find((t) => t[0] === "vastgoed-schema")?.[1];
-    if (
-      !original ||
-      version === PUBLICATION_VERSION ||
-      PUBLICATION_FIELDS.some(
-        (f) => f.requiredByProfile && changed(controlName(f.key)),
-      )
-    ) {
-      for (const field of PUBLICATION_FIELDS.filter(
-        (f) => f.requiredByProfile,
-      )) {
-        if (!valueOf(values, field.key))
-          throw new Error(`${field.key} requires an explicit answer`);
-      }
-    }
     if (
       version &&
       version !== PUBLICATION_VERSION &&
@@ -337,14 +331,36 @@ export function buildPublicationTags(
       throw new Error(
         "This profile version is unsupported. Profile facts cannot be changed without a reviewed migration.",
       );
-    if (!original || changed("country") || changed("jurisdiction")) {
-      if (
-        !["BE-VLG", "BE-BRU", "BE-WAL", "NL"].includes(values.jurisdiction) ||
-        values.country !== (values.jurisdiction === "NL" ? "NL" : "BE")
+    if (
+      !original ||
+      version === PUBLICATION_VERSION ||
+      PUBLICATION_FIELDS.some(
+        (f) => f.requiredByProfile && changed(controlName(f.key)),
       )
-        throw new Error(
-          "Country and supported jurisdiction must agree; other countries are unavailable for this profile",
+    ) {
+      for (const field of PUBLICATION_FIELDS.filter(
+        (f) =>
+          f.requiredByProfile &&
+          !(f.key === "jurisdiction" && international && !version),
+      )) {
+        if (!valueOf(values, field.key))
+          throw new Error(`${field.key} requires an explicit answer`);
+      }
+    }
+    if (!original || changed("country") || changed("jurisdiction")) {
+      if (values.jurisdiction && (!original || changed("jurisdiction")))
+        validateValue(
+          PUBLICATION_FIELDS.find((field) => field.key === "jurisdiction")!,
+          values.jurisdiction,
         );
+      if (
+        (values.country === "NL" && values.jurisdiction !== "NL") ||
+        (values.country === "BE" &&
+          !["BE-VLG", "BE-BRU", "BE-WAL"].includes(values.jurisdiction)) ||
+        (international &&
+          ["NL", "BE-VLG", "BE-BRU", "BE-WAL"].includes(values.jurisdiction))
+      )
+        throw new Error("Country and supported jurisdiction must agree");
     }
     if (
       (!original || changed("offered_scope")) &&
@@ -388,7 +404,8 @@ export function buildPublicationTags(
       }
       generated.push(["vastgoed-language", values.publicationLanguage]);
     }
-    if (!original) generated.unshift(["vastgoed-schema", PUBLICATION_VERSION]);
+    if (!original && !international)
+      generated.unshift(["vastgoed-schema", PUBLICATION_VERSION]);
   }
   if (
     ((!original || changed("title")) && !input.title.trim()) ||
@@ -806,8 +823,11 @@ export function mountPublicationControls(
       value = values[name];
     const options =
       field.type === "boolean" ? ["true", "false"] : field.options;
-    const caption = `${t(field.key === "has_building" ? "Does the property include a building?" : field.key === "offered_scope" ? "What is included?" : field.label)}${field.unit ? ` (${field.unit})` : ""}${field.requiredByProfile ? ` (${t("Required")})` : ""}`;
-    label.innerHTML = `${html(caption)}${
+    const caption = `${t(field.key === "has_building" ? "Does the property include a building?" : field.key === "offered_scope" ? "What is included?" : field.label)}${field.unit ? ` (${field.unit})` : ""}`;
+    const required = field.requiredByProfile
+      ? `<span data-publication-required> (${text("Required")})</span>`
+      : "";
+    label.innerHTML = `${html(caption)}${required}${
       field.repeat
         ? `<textarea name="${name}" rows="2" placeholder="${text("One distinct value per line")}">${html(value)}</textarea>`
         : options
@@ -850,7 +870,7 @@ export function mountPublicationControls(
   const note = document.createElement("p");
   note.className = "muted";
   note.textContent = t(
-    "Publication profile 0.2.0-draft (catalogue 2026-12-01). Regional legal-guidance checks require manual review; legal compliance is not certified. Project/portfolio authoring is unavailable without a scoped component editor. Category/transaction switches retain hidden values locally; review terms and recurrence before publishing. Public documents may expose personal information.",
+    "Fields are based on the 2026-12-01 catalogue. New listings outside the Netherlands and Belgium use general property facts without a regional profile declaration. Legal compliance is not certified. Project/portfolio authoring is unavailable without a scoped component editor. Category/transaction switches retain hidden values locally; review terms and recurrence before publishing. Public documents may expose personal information.",
   );
   const optionalSections = document.createElement("details");
   optionalSections.className = "publication-optional-sections";
@@ -868,6 +888,13 @@ export function mountPublicationControls(
   grid.after(recommendedSection, optionalSections);
   const refresh = () => {
     const current = Object.fromEntries(new FormData(form)) as Values;
+    const jurisdictionRequired = form.querySelector<HTMLElement>(
+      '[data-publication-field="jurisdiction"] [data-publication-required]',
+    );
+    if (jurisdictionRequired)
+      jurisdictionRequired.hidden =
+        isInternationalPublicationCountry(current.country) &&
+        !event?.tags.some((tag) => tag[0] === "vastgoed-schema");
     const validation = validatePublicationContext(current);
     const choices = subtypeChoices(current.category);
     const listed = choices.some((choice) => choice.value === subtype.value);

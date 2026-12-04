@@ -9,7 +9,7 @@ import nl from "../src/locales/nl";
 import fr from "../src/locales/fr";
 import de from "../src/locales/de";
 
-async function network(page: Page, held = false, inUS = false) {
+async function network(page: Page, held = false) {
   const secret = new Uint8Array(32).fill(23);
   const fixtures = Array.from({ length: 53 }, (_, index) =>
     finalizeEvent(
@@ -21,13 +21,13 @@ async function network(page: Page, held = false, inUS = false) {
           ["d", `pagination-${index}`],
           ["t", "real-estate"],
           ["title", `Pagination home ${index}`],
-          ["location", inUS ? "Austin" : "Delft"],
-          ["country", inUS ? "US" : index < 10 ? "BE" : "NL"],
+          ["location", "Delft"],
+          ["country", index < 10 ? "BE" : "NL"],
           ["transaction", "sale"],
           ["property_type", "house"],
           ["price", String(200000 + index), "EUR"],
-          ["latitude", inUS ? "30.27" : "52.01"],
-          ["longitude", inUS ? "-97.74" : "4.36"],
+          ["latitude", "52.01"],
+          ["longitude", "4.36"],
         ],
       },
       secret,
@@ -93,7 +93,12 @@ async function loaded(page: Page) {
   );
 }
 
-async function pagination(page: Page, current: number, total = 53) {
+async function pagination(
+  page: Page,
+  current: number,
+  total = 53,
+  areaApplied = false,
+) {
   const pages = Math.ceil(total / 24);
   const count = Math.min(24, total - (current - 1) * 24);
   await expect(page.locator(".property-card")).toHaveCount(count);
@@ -124,7 +129,7 @@ async function pagination(page: Page, current: number, total = 53) {
   if (current === pages) await expect(following).toBeDisabled();
   else await expect(following).toBeEnabled();
   await expect(page.locator("#result-count")).toHaveText(
-    `${total} matching properties / 53 active properties loaded`,
+    `${total} matching properties / 53 active properties loaded${areaApplied ? " · Map area applied" : ""}`,
   );
 }
 
@@ -269,11 +274,13 @@ test("reload and Back/Forward restore page, filters and sort; apply and reset re
 test("map-area actions reset pagination and popstate clears bounds", async ({
   page,
 }) => {
-  await network(page, false, true);
+  await network(page);
   await page.goto("/search/?p=2");
   await loaded(page);
   await page.locator('[data-search-view="map"]').click();
   await expect(page.locator("#property-map canvas")).toBeVisible();
+  await pagination(page, 2);
+  await expect(page.locator("#area-filter-status")).toBeHidden();
   await page.locator("#search-area").click();
   await expect(page).toHaveURL((url) => !url.searchParams.has("p"));
   await expect(page.locator(".search-layout")).toHaveAttribute(
@@ -283,10 +290,12 @@ test("map-area actions reset pagination and popstate clears bounds", async ({
   await expect(page.locator("#property-map")).toBeHidden();
   await expect(page.locator("#area-filter-status")).toBeVisible();
   await expect(page.locator("#remove-area")).toBeVisible();
+  await pagination(page, 1, 53, true);
   await expect(
     page.locator('#listing-pagination [aria-current="page"]'),
   ).toHaveText("1");
   await next(page);
+  await pagination(page, 2, 53, true);
   await page.locator('[data-search-view="map"]').click();
   await page.locator("#clear-area").click();
   await pagination(page, 1);
